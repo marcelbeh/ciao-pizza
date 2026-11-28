@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "previous": "P7 Experience main 3db634cc (public precache mirror)",
+  "checks": [
+    "Real service-worker upgrade from previous build",
+    "Waiting worker does not activate during dirty draft; old release needs reload after explicit cancellation to surface prompt",
+    "Draft retained until explicit cancellation",
+    "Cinematic monitor active after update; local photo works offline",
+    "Old batch=2, step, confirmed history, absolute timer, legacy budget and all records unchanged",
+    "Offline restart after update"
+  ],
+  "physicalIphone": false
+}

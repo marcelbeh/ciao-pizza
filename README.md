@@ -19,6 +19,10 @@ Reifemonitor mit getrennter Planzeit, letzter Messung und Beobachtung sowie dire
 Kochmodus mit strukturierten Gerätefeldern und klarer nächster Aktion; bestehende Fachlogik und
 Offline-Speicherung unverändert. [Änderungen, Screenshots und Prüfungen](docs/P6.md).
 
+## P8 · Cinematic Fermentation
+
+Der Reife-Monitor zeigt bestätigte Gärphasen, Planzeit-Ring und tatsächliche Temperaturmessungen in einer neuen mobilen Hell-/Dunkelansicht. Phasendetails, Messkurven und freiwillige Teig-Checks bleiben offline verfügbar. Keine Änderung an Rezepten, Prognosemodell oder gespeicherten Daten. [Umfang, Screenshots und Prüfungen](docs/P8.md).
+
 ## P7 · Pizza-Session und TM7 Guided Cooking
 
 **Pizza-Session planen** verbindet Backtermin, Rezept, Zutaten, Zeitplan, Kochfortschritt und

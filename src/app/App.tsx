@@ -20,6 +20,7 @@ import { activeSession, type SessionState } from '../core/session/model';
 import { legacySession } from '../core/session/migration';
 import { sessionMonitor, type SessionAccess } from './sessionAccess';
 import { DeviceSelect, SessionDashboard, SessionDetail, SessionPlanner, errorText } from './SessionPages';
+const CinematicMonitor = lazy(() => import('./CinematicMonitor').then(module => ({default: module.CinematicMonitor})));
 const SessionCook = lazy(() => import('./SessionCook').then(module => ({default: module.SessionCook})));
 import { ThemeSwitch } from "../components/ThemeSwitch";
 
@@ -327,7 +328,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
       a.href = url; a.download = "forno-sicherung.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch { setError("Sicherung konnte nicht erstellt werden. Bitte erneut versuchen."); }
   }
-  return <div className={`app-shell experience ${['/kochen','/session/planen'].includes(location.pathname)||(!canonical&&!legacyMode&&['/teig','/zeitplan'].includes(location.pathname))?'focus-mode':''}`}>
+  return <div className={`app-shell experience ${location.pathname==='/reife-monitor'&&!legacyMode?'cinematic-shell':''} ${['/kochen','/session/planen'].includes(location.pathname)||(!canonical&&!legacyMode&&['/teig','/zeitplan'].includes(location.pathname))?'focus-mode':''}`}>
     <a className="skip-link" href="#content" onClick={e => { e.preventDefault(); main.current?.focus(); }}>Zum Inhalt</a>
     <header className="app-header"><Link className="brand-link" to="/" aria-label="FORNO. Home"><Wordmark /></Link>{legacyMode&&<ThemeSwitch/>}<Link className="settings-link" to="/einstellungen" aria-label="Einstellungen"><Icon name="settings" /></Link></header>
     <main id="content" className="app-content" ref={main} tabIndex={-1}>
@@ -342,7 +343,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
           doughCount={currentFormula.count} schedule={currentSchedule} scheduleError={currentScheduleError}
           legacyEvening={data.evening && <section className="card saved-evening"><h2>Bisheriger Pizzaabend</h2><EveningDetails evening={data.evening} /><p className="field-hint">Dieser bisherige Abend bleibt unverändert erhalten und ist in deiner Sicherung enthalten. Er kann hier noch nicht bearbeitet werden.</p></section>} />} />
         <Route path="/rezepte" element={<RecipesPage saved={data.pizzaNight} loadError={data.pizzaNightError} repository={repo.pizzaNight} busy={busy} run={runPizza} editingChanged={setInvalid} hasLegacy={data.hasLegacy} />} />
-        <Route path="/reife-monitor" element={<>{useSession&&canonical&&<details className="session-monitor-source"><summary>Aktive Session · {canonical.name}</summary><Link className="text-link" to="/session">Session öffnen</Link><p className="field-hint">{canonical.actual.bulk?`Stockgare tatsächlich gestartet: ${formatScheduleTime(canonical.actual.bulk)}`:"Stockgare noch nicht tatsächlich gestartet. Zeitbogen zeigt ausschließlich den Plan."} {canonical.completed&&"Session abgeschlossen; weitere Messungen sind gesperrt."}</p></details>}<MaturityPage access={currentMonitor} /></>} />
+        <Route path="/reife-monitor" element={legacyMode?<MaturityPage access={monitoring}/>:<Suspense fallback={<p role="status">Reife-Monitor wird geöffnet …</p>}><CinematicMonitor access={currentMonitor} session={canonical}/></Suspense>}/>
         <Route path="/sessions" element={sessions?<SessionIndex access={sessions}/>:<p className="error">Session-Daten nicht lesbar. Bitte unter Einstellungen sichern.</p>}/>
         <Route path="/wissen" element={<KnowledgePage/>}/>
         <Route path="/session/planen" element={sessions?<SessionPlanner key={`planner-${location.search}`} access={sessions} initialFormula={data.formula} initialSchedule={data.schedule}/>:<p>Session-Daten sind nicht verfügbar. Bitte Sicherung herunterladen.</p>}/>
