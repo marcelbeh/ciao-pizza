@@ -50,6 +50,8 @@
     "Actual temperature saved; formula, plan, actual phases and unknown keys unchanged",
     "System theme change preserves open measurement draft",
     "Manual theme persists across reload without IndexedDB writes",
-    "Native phase and forecast sheets; stored chart points only"
+    "Native phase and forecast sheets; stored chart points only",
+    "Confirmed baking leads to Session completion, never redundant preheating (light/dark targeted browser regression)",
+    "Normal cold-gare main action fits entirely above dock at 393×852 (light/dark geometric assertion)"
   ]
 }

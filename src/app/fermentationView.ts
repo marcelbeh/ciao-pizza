@@ -66,6 +66,7 @@ export function monitorAction(s:PizzaSession,now:number){
  const view=fermentationView(s,now),next=nextSessionAction(s,now);
  if(s.completed)return{label:'Session ansehen',text:'Deine Pizza-Session ist abgeschlossen. Messungen und Beobachtungen bleiben erhalten.',route:'/session',editor:null};
  if(s.scheduleRemoved)return{label:'Backtermin planen',text:'Lege einen Backtermin fest, um die geplante Reife wieder im Blick zu haben.',route:'/session/planen',editor:null};
+ if(view.actualGroup==='bake')return{label:'Session abschließen',text:'Backen gestartet. Schließe deine Pizza-Session ab, wenn alle Pizzen fertig sind.',route:'/session',editor:null};
  if(!s.actual.bulk)return{label:s.locked?'Kochmodus fortsetzen':'Teigzubereitung starten',text:'Bereite den Teig zu und bestätige anschließend den gemeinsamen Gärstart.',route:'/kochen',editor:null};
  if(next.event&&Date.parse(next.event.at)<=now&&next.route==='/session')return{label:next.label,text:`${next.label}. Im Backplan bewusst bestätigen.`,route:`/session?event=${next.event.id}`,editor:null};
  if(!measuredTemperature(s.monitor,'dough',now))return{label:'Teigtemperatur messen',text:'Miss die tatsächliche Teigtemperatur. Sie ergänzt die Einschätzung deines Teigs.',route:null,editor:'dough' as const};
