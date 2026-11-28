@@ -1,4 +1,11 @@
 const paths = {
+  close: "m6 6 12 12M6 18 18 6",
+  thermometer: "M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Zm3-7v10m6-10h3m-3 4h2",
+  layers: "m3 7 9-5 9 5-9 5ZM3 12l9 5 9-5M3 17l9 5 9-5",
+  balls: "M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM6 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm12 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+  bulb: "M9 19h6m-5 3h4M8 15a7 7 0 1 1 8 0l-1 2H9ZM12 7l-2 4h4l-2 4",
+  hourglass: "M6 2h12M6 22h12M7 2v5l5 5 5-5V2M7 22v-5l5-5 5 5v5",
+
   play: "m8 4 13 8-13 8Z",
   check: "m5 12 4 4L20 5",
   weight: "M9 7a3 3 0 1 1 6 0m-8 0h10l4 14H3Z",

@@ -39,11 +39,12 @@ export function MonitorStart({ access, showActiveSummary = true, concise = false
     {notice && <p className="save-status" role="status">{notice}</p>}{error && <p role="alert" className="error">{error}</p>}
   </>;
 }
-function ConditionsEditor({ access, plan, close, saved }: { access: MonitorAccess; plan: MonitorPlan; close: () => void; saved: () => void }) {
+export function ConditionsEditor({ access, plan, close, saved, onDirtyChange }: { access: MonitorAccess; plan: MonitorPlan; close: () => void; saved: () => void; onDirtyChange?: (dirty:boolean)=>void }) {
   const [base] = useState(plan.conditions); const [dough, setDough] = useState(base.doughC?.toString() ?? '');
   const [room, setRoom] = useState(base.roomC?.toString() ?? ''); const [fridge, setFridge] = useState(base.fridgeC?.toString() ?? '');
   const [initialAt] = useState(() => toLocalInput(base.doughAt ?? new Date().toISOString())); const [at, setAt] = useState(initialAt); const [error, setError] = useState('');
   const dirty = dough !== (base.doughC?.toString() ?? '') || room !== (base.roomC?.toString() ?? '') || fridge !== (base.fridgeC?.toString() ?? '') || at !== initialAt;
+  useEffect(()=>{onDirtyChange?.(dirty);return()=>onDirtyChange?.(false)},[dirty,onDirtyChange]);
   useDraftProtection(dirty, (access.busy || access.readOnly === true), true, access.editingChanged);
   async function submit(e: FormEvent) {
     e.preventDefault(); setError('');
@@ -62,13 +63,13 @@ function ConditionsEditor({ access, plan, close, saved }: { access: MonitorAcces
     </fieldset>{error && <p role="alert" className="error">{error}</p>}
   </form>;
 }
-export function SharedTemperatures({ access, disabled = false, onEditingChange, requireCurrent = false, tiles = false }: { access: MonitorAccess; disabled?: boolean; onEditingChange?: (editing: boolean) => void; requireCurrent?: boolean; tiles?: boolean }) {
+export function SharedTemperatures({ access, disabled = false, onEditingChange, requireCurrent = false, tiles = false, onDirtyChange }: { access: MonitorAccess; disabled?: boolean; onEditingChange?: (editing: boolean) => void; requireCurrent?: boolean; tiles?: boolean; onDirtyChange?: (dirty:boolean)=>void }) {
   const plan = activeMonitor(access.state); const [editing, setEditing] = useState(false); const [notice, setNotice] = useState('');
   const previousId = useRef(plan?.id ?? null);
   useEffect(() => { if (plan && previousId.current !== plan.id) setNotice('Monitor-Planung lokal gespeichert.'); previousId.current = plan?.id ?? null; }, [plan?.id]);
   if (!plan || access.loadError || (requireCurrent && (JSON.stringify(plan.formula) !== JSON.stringify(recipeSnapshot(access.formula)) || JSON.stringify(plan.schedule) !== JSON.stringify(access.schedule)))) return <MonitorStart access={access} />;
   return <div>
-    {editing ? <ConditionsEditor access={access} plan={plan} close={() => { setEditing(false); onEditingChange?.(false); }} saved={() => { setEditing(false); onEditingChange?.(false); setNotice('Temperaturen im aktiven Reifemonitor gespeichert.'); }} /> : <>
+    {editing ? <ConditionsEditor onDirtyChange={onDirtyChange} access={access} plan={plan} close={() => { setEditing(false); onEditingChange?.(false); }} saved={() => { setEditing(false); onEditingChange?.(false); setNotice('Temperaturen im aktiven Reifemonitor gespeichert.'); }} /> : <>
       {tiles ? <dl className="monitor-temperatures" aria-label="Gemessene Temperaturwerte">
         {([['Teig', plan.conditions.doughC, 'Nach dem Kneten'], ['Raum', plan.conditions.roomC, `Plan: ${plan.schedule.roomC} °C`], ['Kühlschrank', plan.conditions.fridgeC, `Plan: ${plan.schedule.fridgeC} °C`]] as const).map(([label, value, hint]) => <div key={label}><dt>{label}</dt><dd>{value === null ? '—' : `${number(value)} °C`}</dd><small>{value === null ? 'Nicht gemessen' : hint}</small></div>)}
       </dl> : <p className="field-hint">Teig nach Kneten: <strong>{plan.conditions.doughC === null ? 'noch nicht gemessen' : `${number(plan.conditions.doughC)} °C`}</strong>. Derselbe Wert wird in Kochmodus und Monitor verwendet.</p>}
@@ -86,11 +87,12 @@ function ObservationChoices({ label, value, choices, change }: { label: string; 
     </label>)}
   </div></fieldset>;
 }
-function CheckEditor({ access, plan, slot, close }: { access: MonitorAccess; plan: MonitorPlan; slot: CheckSlot; close: (saved?: boolean) => void }) {
+export function CheckEditor({ access, plan, slot, close, onDirtyChange }: { access: MonitorAccess; plan: MonitorPlan; slot: CheckSlot; close: (saved?: boolean) => void; onDirtyChange?: (dirty:boolean)=>void }) {
   const [original] = useState(plan.checks.find(c => c.slot === slot) ?? null);
   const [base] = useState<DoughCheck>(() => original ?? { id: crypto.randomUUID(), slot, at: new Date().toISOString(), skipped: false, volume: null, surface: null, elasticity: null });
   const [at, setAt] = useState(toLocalInput(base.at)); const [volume, setVolume] = useState(base.volume ?? ''); const [surface, setSurface] = useState(base.surface ?? ''); const [elasticity, setElasticity] = useState(base.elasticity ?? ''); const [error, setError] = useState('');
   const dirty = at !== toLocalInput(base.at) || volume !== (base.volume ?? '') || surface !== (base.surface ?? '') || elasticity !== (base.elasticity ?? '');
+  useEffect(()=>{onDirtyChange?.(dirty);return()=>onDirtyChange?.(false)},[dirty,onDirtyChange]);
   useDraftProtection(dirty, (access.busy || access.readOnly === true), true, access.editingChanged);
   async function save(skipped: boolean) {
     setError('');
@@ -113,10 +115,11 @@ function CheckEditor({ access, plan, slot, close }: { access: MonitorAccess; pla
     </fieldset>{error && <p role="alert" className="error">{error}</p>}
   </form>;
 }
-function TemperatureEditor({ access, plan, original, close }: { access: MonitorAccess; plan: MonitorPlan; original: TemperatureEvent | null; close: (saved?: boolean) => void }) {
-  const [base] = useState<TemperatureEvent>(() => original ?? { id: crypto.randomUUID(), at: new Date().toISOString(), kind: 'room', celsius: plan.schedule.roomC });
-  const [at,setAt] = useState(toLocalInput(base.at)); const [kind,setKind] = useState(base.kind); const [value,setValue] = useState(String(base.celsius)); const [error,setError] = useState('');
-  const dirty = at !== toLocalInput(base.at) || kind !== base.kind || value !== String(base.celsius);
+export function TemperatureEditor({ access, plan, original, close, onDirtyChange, defaultKind='room', blankValue=false }: { access: MonitorAccess; plan: MonitorPlan; original: TemperatureEvent | null; close: (saved?: boolean) => void; onDirtyChange?: (dirty:boolean)=>void; defaultKind?: TemperatureEvent['kind']; blankValue?: boolean }) {
+  const [base] = useState<TemperatureEvent>(() => original ?? { id: crypto.randomUUID(), at: new Date().toISOString(), kind: defaultKind, celsius: defaultKind==='fridge'?plan.schedule.fridgeC:defaultKind==='dough'?(plan.conditions.doughC??plan.schedule.roomC):plan.schedule.roomC });
+  const [at,setAt] = useState(toLocalInput(base.at)); const [kind,setKind] = useState(base.kind); const [initialValue] = useState(blankValue&&!original?'':String(base.celsius)); const [value,setValue] = useState(initialValue); const [error,setError] = useState('');
+  const dirty = at !== toLocalInput(base.at) || kind !== base.kind || value !== initialValue;
+  useEffect(()=>{onDirtyChange?.(dirty);return()=>onDirtyChange?.(false)},[dirty,onDirtyChange]);
   useDraftProtection(dirty, (access.busy || access.readOnly === true), true, access.editingChanged);
   async function submit(e: FormEvent) { e.preventDefault(); setError(''); try { const event = { ...base, at: dateValue(at), kind, celsius: numeric(value) as number }; assertTemperatureEvent(event);
       await access.run(() => access.repository.temperature(plan.id, event, original)); close(true); } catch(e) { setError(failure(e)); } }
