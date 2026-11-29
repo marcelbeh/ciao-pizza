@@ -1,3 +1,4 @@
+import { countdownRemaining } from '../countdown';
 import { calculateSchedule } from '../schedule/plan';
 import { maturityForecast } from '../maturity/forecast';
 import { recipeSteps, sessionBatches, type ActualPhase, type PizzaSession, type StepId } from './model';
@@ -39,7 +40,7 @@ export function advanceCooking(s:PizzaSession) {
   s.cooking.step=steps[index+1];
   s.cooking.timer={endAt:null,remainingMs:s.preparation.autolyseMinutes*60000};
 }
-export function remainingTimer(s:PizzaSession,now:number){return s.cooking.timer.endAt===null?s.cooking.timer.remainingMs:Math.max(0,Math.min(s.preparation.autolyseMinutes*60000,s.cooking.timer.endAt-now))}
+export function remainingTimer(s:PizzaSession,now:number){return countdownRemaining(s.cooking.timer,now,s.preparation.autolyseMinutes*60000)}
 export function sessionForecast(s:PizzaSession,now:number) {
   const forecast=maturityForecast(s.monitor,now);const differences=sessionTimeline(s).filter(event=>event.actualKey&&s.actual[event.actualKey]&&Date.parse(s.actual[event.actualKey]!)!==Date.parse(event.at));
   if(!s.actual.bulk){return {...forecast,status:forecast.status==='Voraussichtlich backbereit'?'Reife entwickelt sich' as const:forecast.status,certainty:'Gering',reasons:['Der tatsächliche Stockgare-Start ist nicht bestätigt. Die Zeitkurve zeigt nur den Plan; vorhandene Beobachtungen bleiben berücksichtigt.',...forecast.reasons],recommendations:['Zubereitung und tatsächlichen Gärstart bestätigen; die Planzeit allein belegt keine Entwicklung.',...forecast.recommendations]}}

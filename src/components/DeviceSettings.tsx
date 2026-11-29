@@ -1,0 +1,3 @@
+import { Icon } from './Icon';
+/** Read-only targets to enter at the device, never live device telemetry. */
+export function DeviceSettings({time,temperature,speed}:{time:{value:string;label:string};temperature:{value:string;label:string};speed:{value:string;label:string}}){return <div className="device-settings" aria-label="Geräteeinstellungen"><div><Icon name="clock"/><strong>{time.value}</strong><span>{time.label}</span></div><div><Icon name="sun"/><strong>{temperature.value}</strong><span>{temperature.label}</span></div><div><Icon name="dough"/><strong>{speed.value}</strong><span>{speed.label}</span></div></div>}

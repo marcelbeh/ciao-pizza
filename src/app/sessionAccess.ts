@@ -1,10 +1,11 @@
+import type { SauceAccess } from './sauceAccess';
 import type { SessionRepository } from '../infrastructure/storage/sessionRepository';
 import type { PizzaSession, SessionState } from '../core/session/model';
 import type { MonitorAccess } from './MaturityPage';
 import { assertCheck, assertConditions, assertTemperatureEvent, type MaturityState } from '../core/maturity/model';
 import { preparationStart, sessionForecast } from '../core/session/workflow';
 export interface SessionAccess {
-  state: SessionState; session: PizzaSession | null; repository: SessionRepository; busy: boolean; now: number;
+  sauces?:SauceAccess; state: SessionState; session: PizzaSession | null; repository: SessionRepository; busy: boolean; now: number;
   run: (task: () => Promise<SessionState>) => Promise<void>; editingChanged: (editing: boolean) => void;
 }
 export const monitorState = (session: PizzaSession): MaturityState => ({version:1,modelVersion:1,activeId:session.id,plans:[session.monitor],autolyseMinutes:session.preparation.autolyseMinutes});

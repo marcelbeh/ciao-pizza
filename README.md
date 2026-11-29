@@ -8,6 +8,10 @@ FORNO. begleitet deinen Pizzateig: Menge und Backtermin planen, Teig zubereiten 
 
 Der Zeitplan bündelt alle Chargen in einem Zubereitungsblock; Einzelschritte bleiben aufklappbar. [Kompakte Chargendarstellung](docs/COMPACT-BATCHES.md).
 
+## Pizzasoßen
+
+Optional im Zeitplan: **San Marzano Intenso** mit 800 g Tomaten inklusive Saft und 5 g Salz für sechs Pizzen, ungefähr 450 g fertiger Soße. Mengen folgen deinem Teigplan; die Portion pro Pizza ist anpassbar. Eigene Rezepte, sechs TM7-Schritte, Timer, Gewichtsreduktion, Vortag-Planung und freiwillige Erfahrungen funktionieren lokal/offline. Keine zusätzlichen Hauptmenüpunkte. [Bedienung, Annahmen, Herstellerquellen und Datenerhalt](docs/PIZZA-SAUCE.md).
+
 ## P5 · Kochmodus und Terminverwaltung
 
 TM5-Schrittführung mit lokal fortsetzbarem Kochfortschritt, Chargenwechsel und optionalem

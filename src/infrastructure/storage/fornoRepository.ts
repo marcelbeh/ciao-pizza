@@ -1,3 +1,4 @@
+import { createSauceRepository, SAUCE_KEY, type SauceRepository } from './sauceRepository';
 import type { KeyValueStore } from "../../core/storage/KeyValueStore";
 import { defaults, formulaIssues, type Formula } from "../../core/dough/forno";
 import { validatePlan, calculateDough, convertYeast } from "../../core/dough/calculations";
@@ -60,7 +61,7 @@ export function createFornoRepository(store: KeyValueStore) {
   const cook = createCookRepository(store);
   const sessions = createSessionRepository(store);
   return {
-    pizzaNight, maturity, cook, sessions,
+    pizzaNight, maturity, cook, sessions, ...({sauces:createSauceRepository(store)} as {sauces?:SauceRepository}),
     async load() {
       const [saved, workspace, oldDough, rawSchedule] = await Promise.all([
         store.get<unknown>(FORNO_KEY), store.get<unknown>(LEGACY_KEYS[0]), store.get<unknown>(LEGACY_KEYS[1]),
@@ -96,7 +97,7 @@ export function createFornoRepository(store: KeyValueStore) {
     deleteSchedule: (expected: SchedulePlan) => deleteSchedule(store, expected),
     saveSchedule: (plan: SchedulePlan) => saveSchedule(store, plan),
     async backup() {
-      const keys = [FORNO_KEY, ...LEGACY_KEYS, SCHEDULE_KEY, PIZZA_NIGHT_KEY, MATURITY_KEY, COOK_KEY, SESSION_KEY];
+      const keys = [FORNO_KEY, ...LEGACY_KEYS, SCHEDULE_KEY, PIZZA_NIGHT_KEY, MATURITY_KEY, COOK_KEY, SESSION_KEY, SAUCE_KEY];
       const entries = store.entries ? await store.entries() : Object.fromEntries(
         (await Promise.all(keys.map(async key => [key, await store.get(key)] as const)))
           .filter(([, value]) => value !== undefined),
