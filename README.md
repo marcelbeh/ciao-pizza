@@ -6,6 +6,8 @@ FORNO. begleitet deinen Pizzateig: Menge und Backtermin planen, Teig zubereiten 
 
 [Premium-Oberfläche: Ansichten, Screenshots und Prüfung](docs/premium-ui/README.md)
 
+Der Zeitplan bündelt alle Chargen in einem Zubereitungsblock; Einzelschritte bleiben aufklappbar. [Kompakte Chargendarstellung](docs/COMPACT-BATCHES.md).
+
 ## P5 · Kochmodus und Terminverwaltung
 
 TM5-Schrittführung mit lokal fortsetzbarem Kochfortschritt, Chargenwechsel und optionalem

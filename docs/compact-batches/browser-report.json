@@ -1,0 +1,13 @@
+{
+  "source": "http://127.0.0.1:4175/ciao-pizza/",
+  "layouts": [
+    "320 light: 6 main rows, 9 optional batch steps, preserved records and offline restart",
+    "320 dark: 6 main rows, 9 optional batch steps, preserved records and offline restart",
+    "393 light: 6 main rows, 9 optional batch steps, preserved records and offline restart",
+    "393 dark: 6 main rows, 9 optional batch steps, preserved records and offline restart",
+    "1280 light: 6 main rows, 9 optional batch steps, preserved records and offline restart",
+    "1280 dark: 6 main rows, 9 optional batch steps, preserved records and offline restart"
+  ],
+  "errors": [],
+  "physicalIphone": false
+}
