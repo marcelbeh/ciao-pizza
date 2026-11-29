@@ -1,6 +1,6 @@
 # FORNO. by Marcel
 
-Privater, offline-fähiger Pizzarechner im Fresh-Food-Design mit Hell-, Dunkel- und Systemmodus. React, TypeScript, Vite und installierbare PWA; ohne Konto oder externe API. P1 umfasst Dashboard, Teigrechner und dezente Bottom-Navigation. P2 ergänzt den lokalen Zeitplan. P3 verwaltet lokale Belagrezepte und einen aktuellen Pizzaabend. P4 ergänzt den qualitativen Reifemonitor und eine optionale TM5-Rezeptansicht.
+FORNO. begleitet deinen Pizzateig: Menge und Backtermin planen, Teig zubereiten und die Gare im Blick behalten. Lokal und offline, ohne Konto oder externe API. Die Hauptnavigation konzentriert sich auf **Teig · Zeitplan · Zubereitung**. Belagrezepte und Pizzaabende bleiben als zusätzliche Bereiche unter den Einstellungen erhalten. [Bedienung und Datenerhalt](docs/DOUGH-FIRST.md).
 
 [Fresh-Food-Design, Theme-Verhalten und Prüfungen](docs/FRESH-FOOD.md) · [P3: Bedienung, Datenerhalt und Prüfung](docs/P3-PIZZA-NIGHT.md)
 
@@ -29,7 +29,7 @@ Der Reife-Monitor zeigt bestätigte Gärphasen, Planzeit-Ring und tatsächliche 
 Reifemonitor in einer gemeinsamen lokalen Session. Standardgerät ist TM7; TM6, TM5 und Handarbeit
 sind in den Einstellungen auswählbar. Die neue Premium-Oberfläche folgt dem freigegebenen Geräte-Entwurf. Eine einzige Anleitung
 für alle Chargen zeigt Mengen je Charge mit Rundungsausgleich; Fortschritt, Timer und Temperaturen
-lassen sich offline fortsetzen. Start, Sessions, Rezepte und Wissen bilden die Hauptnavigation. Nach Beginn bleiben Mengen und Gerät eingefroren. Plan-/Ist-Zeiten
+lassen sich offline fortsetzen. Die aktuelle Hauptnavigation ist Teig, Zeitplan und Zubereitung. Nach Beginn bleiben Mengen und Gerät eingefroren. Plan-/Ist-Zeiten
 bleiben getrennt; kein Gerät wird angesteuert und keine biologische Messgenauigkeit vorgetäuscht.
 
 Die Übernahme bisheriger Planung erfolgt nur nach ausdrücklicher Vorschau und Speicherung;

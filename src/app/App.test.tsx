@@ -23,16 +23,17 @@ function repository(): FornoRepository {
 }
 beforeEach(() => { window.location.hash = "#/?legacy=1"; });
 describe("FORNO. cinematic navigation and preserved features", () => {
-  it("shows saved values and four real navigation destinations without writing on load", async () => {
+  it("shows saved values and three dough-focused navigation destinations without writing on load", async () => {
     const repo = repository(); render(<App repo={repo} />);
     await screen.findByRole("heading", { name: "Aktuelle Teigplanung" });
     expect(screen.getByText("Mein gespeichertes Mehl")).toBeVisible();
     expect(screen.getByText("67,5")).toBeVisible();
     const links = within(screen.getByRole("navigation", { name: "Hauptnavigation" })).getAllByRole("link");
-    expect(links.map(link => link.textContent)).toEqual(["Start", "Sessions", "Rezepte", "Wissen"]);
+    expect(links.map(link => link.textContent)).toEqual(["Teig", "Zeitplan", "Zubereitung"]);
     expect(links[0]).toHaveAttribute("aria-current", "page");
     expect(repo.save).not.toHaveBeenCalled();
-    fireEvent.click(links[2]);
+    fireEvent.click(screen.getByRole("link", { name: "Einstellungen" }));
+    fireEvent.click(await screen.findByRole("link", { name: "Belagrezepte" }));
     expect(await screen.findByRole("heading", { name: "Rezepte" })).toBeVisible();
     expect(screen.getByText(/Noch keine Belagrezepte/)).toBeVisible();
     expect(repo.save).not.toHaveBeenCalled();

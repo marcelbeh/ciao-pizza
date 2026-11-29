@@ -1,0 +1,18 @@
+{
+  "source": "http://127.0.0.1:4175/ciao-pizza/",
+  "layouts": [
+    "320×852 light: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "320×852 dark: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "375×852 light: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "375×852 dark: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "393×852 light: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "393×852 dark: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "430×852 light: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "430×852 dark: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "1280×852 light: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart",
+    "1280×852 dark: overview, opt-in details, phase sheet, real chart, three tabs, retained personal recipes via settings, no writes, offline restart"
+  ],
+  "errors": [],
+  "physicalIphone": false,
+  "webkit": "Nicht installiert"
+}
