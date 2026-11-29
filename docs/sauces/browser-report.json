@@ -1,0 +1,18 @@
+{
+  "source": "http://127.0.0.1:4175/ciao-pizza/",
+  "browser": "156.0.8078.79",
+  "layouts": [
+    "320 light: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "320 dark: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "393 light: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "393 dark: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "430 light: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "430 dark: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "1280 light: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "1280 dark: scaled amounts, timeline, all six steps, absolute timer offline resume, +15min, measured reduction, completed feedback, all pre-existing records unchanged",
+    "12 pizzas: two sauce batches, previous-day plan, first completion advances to batch 2, reload resumes, one session retained"
+  ],
+  "errors": [],
+  "physicalIphone": false,
+  "webkit": "Nicht installiert; kein Installationsversuch"
+}

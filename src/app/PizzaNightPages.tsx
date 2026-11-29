@@ -78,7 +78,7 @@ export function RecipesPage(props: Common) {
     try { await run(() => repository.addStandardRecipes()); setNotice('Standardpizzen ergänzt. Bestehende Rezepte bleiben unverändert.'); }
     catch (e) { setError(saveFailure(e)); }
   }
-  return <><PageHeading title="Rezepte" description="Deine Belagrezepte. Lokal auf diesem Gerät." />
+  return <><PageHeading title="Rezepte" description="Deine Belagrezepte. Lokal auf diesem Gerät." /><Link className="text-link" to="/sossen">Kategorie: Pizzasoßen <Icon name="arrow"/></Link>
     <LegacyNotice hasLegacy={hasLegacy} />
     {loadError || !saved ? <LoadFailure message={loadError || 'Daten konnten nicht geladen werden.'} /> : <>
       {editing ? <RecipeForm original={editing.original} busy={busy} changed={setDirty} cancel={close} save={async recipe => {
