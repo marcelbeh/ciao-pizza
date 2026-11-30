@@ -8,6 +8,10 @@ FORNO. begleitet deinen Pizzateig: Menge und Backtermin planen, Teig zubereiten 
 
 Der Zeitplan bündelt alle Chargen in einem Zubereitungsblock; Einzelschritte bleiben aufklappbar. [Kompakte Chargendarstellung](docs/COMPACT-BATCHES.md).
 
+## Teigqualität & Dough Lab
+
+Freiwillige Qualitätskontrollen verbinden Mehl-/Hefedokumentation, kalibrierbare Wassertemperatur-Schätzung, Fenstertest, Teigtemperatur, Falten/Ruhe und Pre-Bake-Check. Der Reifemonitor unterscheidet Planzeit von zustandsbasierter Einschätzung. Lokale Fotos, Backprotokoll, Vergleich und symptomübergreifende Prüfhilfen unterstützen den nächsten Versuch. Keine automatische Rezeptkorrektur oder erfundene Messgenauigkeit. [Bedienung, Herstellerquellen, Modellannahmen und Datenerhalt](docs/DOUGH-CONTROL.md).
+
 ## P5 · Kochmodus und Terminverwaltung
 
 TM5-Schrittführung mit lokal fortsetzbarem Kochfortschritt, Chargenwechsel und optionalem

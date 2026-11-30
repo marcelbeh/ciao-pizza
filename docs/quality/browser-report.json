@@ -1,0 +1,18 @@
+{
+  "url": "http://127.0.0.1:4176/ciao-pizza/",
+  "browser": "156.0.8078.79",
+  "cases": [
+    "320 light: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "320 dark: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "393 light: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "393 dark: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "430 light: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "430 dark: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "1280 light: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "1280 dark: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
+    "Reference profile: explicit preview/save, 40min shared extra preparation, one grouped timeline, no write before save"
+  ],
+  "errors": [],
+  "physicalIphone": false,
+  "webkit": "Not installed"
+}
