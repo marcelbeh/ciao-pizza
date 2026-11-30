@@ -1,3 +1,5 @@
+import type {QualityAccess} from './qualityAccess';
+import type {QualityState} from '../core/quality/model';
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { createHashRouter, RouterProvider, Link, Route, Routes, useLocation } from "react-router-dom";
 import { Icon } from "../components/Icon";
@@ -21,6 +23,7 @@ import { legacySession } from '../core/session/migration';
 import { sessionMonitor, type SessionAccess } from './sessionAccess';
 import { DeviceSelect, SessionDetail, SessionPlanner, errorText } from './SessionPages';
 const CinematicMonitor = lazy(() => import('./CinematicMonitor').then(module => ({default: module.CinematicMonitor})));
+const QualityPage=lazy(()=>import('./QualityPage').then(module=>({default:module.QualityPage})));
 const SessionCook = lazy(() => import('./SessionCook').then(module => ({default: module.SessionCook})));
 import { ThemeSwitch } from "../components/ThemeSwitch";
 
@@ -197,7 +200,7 @@ function Settings({ hasLegacy, busy, backup, sessions }: { hasLegacy: boolean; b
       <p>Nach dem ersten vollständigen Laden ist FORNO. auch offline nutzbar.</p>
       <p className="muted">Auf dem iPhone: Safari öffnen → Teilen → Zum Home-Bildschirm. Die App speichert deine gültigen Teigeingaben automatisch auf diesem Gerät.</p>
       <span className="local-label"><span aria-hidden="true" />Lokal. Ohne Konto.</span>
-    </section><section className="card settings-card"><h2>Weitere Bereiche</h2><p className="muted">Deine bisherigen Daten bleiben erhalten. Beläge und Pizzaabende sind hier weiterhin erreichbar.</p><nav className="dough-extra-links" aria-label="Weitere Bereiche"><Link to="/sessions">Gespeicherte Teigpläne</Link><Link to="/rezepte">Belagrezepte</Link><Link to="/pizzaabend">Pizzaabend & Beläge</Link><Link to="/wissen">Wissen & bisherige Werkzeuge</Link></nav></section></div></>;
+    </section><section className="card settings-card"><h2>Weitere Bereiche</h2><p className="muted">Deine bisherigen Daten bleiben erhalten. Beläge und Pizzaabende sind hier weiterhin erreichbar.</p><nav className="dough-extra-links" aria-label="Weitere Bereiche"><Link to="/qualitaet">Teigqualität & Backprotokoll</Link><Link to="/sessions">Gespeicherte Teigpläne</Link><Link to="/rezepte">Belagrezepte</Link><Link to="/pizzaabend">Pizzaabend & Beläge</Link><Link to="/wissen">Wissen & bisherige Werkzeuge</Link></nav></section></div></>;
 }
 
 function LegacyAdoption({access,data}:{access:SessionAccess;data:Loaded}){
@@ -214,6 +217,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 function Workspace({ repo }: { repo: FornoRepository }) {
   const [data, setData] = useState<Loaded | null>(null);
+  const [qualityState,setQualityState]=useState<QualityState|null>(null);
+  const [qualityError,setQualityError]=useState('');
+  useEffect(()=>{let alive=true;void repo.quality?.load().then(result=>{if(alive){setQualityState(result.state);setQualityError(result.error)}});return()=>{alive=false}},[repo]);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("Auf diesem Gerät gespeichert.");
   const [busy, setBusy] = useState(false);
@@ -237,7 +243,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
     return () => { active = false; };
   }, [repo]);
   useEffect(() => {
-    const titles: Record<string, string> = { "/": "Home", "/teig": "Teig", "/zeitplan": "Zeitplan", "/pizzaabend": "Pizzaabend", "/rezepte": "Rezepte", "/einstellungen": "Einstellungen", "/reife-monitor": "Reife-Monitor", "/sessions": "Sessions", "/wissen": "Wissen", "/session": "Pizza-Session", "/session/planen": "Teig planen", "/kochen": "Guided Cooking", "/journal": "Mein Journal" };
+    const titles: Record<string, string> = { "/": "Home", "/teig": "Teig", "/zeitplan": "Zeitplan", "/pizzaabend": "Pizzaabend", "/rezepte": "Rezepte", "/einstellungen": "Einstellungen", "/reife-monitor": "Reife-Monitor", "/sessions": "Sessions", "/wissen": "Wissen", "/session": "Pizza-Session", "/session/planen": "Teig planen", "/kochen": "Guided Cooking", "/qualitaet":"Teigqualität & Dough Lab", "/journal": "Mein Journal" };
     document.title = `${titles[location.pathname] ?? "Seite nicht gefunden"} · FORNO. by Marcel`;
     const target = location.hash === "#zutaten" ? document.getElementById("zutaten") : null;
     (target ?? main.current)?.focus();
@@ -307,8 +313,10 @@ function Workspace({ repo }: { repo: FornoRepository }) {
     try {const sessions=await operation;setData(previous=>previous?{...previous,sessions,sessionError:''}:previous);setNow(Date.now());}
     finally{if(revision.current===current)setBusy(false)}
   }
+  async function runQuality(task:()=>Promise<QualityState>){if(qualityError)throw Error(qualityError);setBusy(true);const current=++revision.current;const operation=queue.current.catch(()=>{}).then(task);queue.current=operation.then(()=>{},()=>{});try{setQualityState(await operation);setNow(Date.now())}finally{if(revision.current===current)setBusy(false)}}
+  const quality:QualityAccess|undefined=repo.quality?{state:qualityState,error:qualityError,repository:repo.quality,busy,run:runQuality,editingChanged:setMonitorEditing}:undefined;
   const canonical=activeSession(data?.sessions);
-  const sessions:SessionAccess|null=data?.sessions?{state:data.sessions,session:canonical,repository:repo.sessions,busy,now,run:runSessions,editingChanged:setMonitorEditing}:null;
+  const sessions:SessionAccess|null=data?.sessions?{quality,state:data.sessions,session:canonical,repository:repo.sessions,busy,now,run:runSessions,editingChanged:setMonitorEditing}:null;
   const legacyMode=new URLSearchParams(location.search).get('legacy')==='1';
   const useSession=!!canonical&&!legacyMode;
   const cooking: CookAccess = { session: data?.cookSession ?? null, error: data?.cookError ?? '', repository: repo.cook, run: runCook };
@@ -336,19 +344,20 @@ function Workspace({ repo }: { repo: FornoRepository }) {
         <button onClick={() => window.location.reload()}>Erneut laden</button></div>}
       {data?.sessionError && <p className="card error" role="alert">{data.sessionError} <Link to="/einstellungen">Zur Sicherung</Link></p>}
       {!data ? !error && <div className="loading-state" role="status"><Icon name="dough" /><p>Deine Daten werden geladen …</p><small>Lokale Planung wird geöffnet.</small></div> : <Routes>
-        <Route path="/" element={!legacyMode&&sessions?<>{canonical?<Suspense fallback={<p role="status">Dein Teig wird geöffnet …</p>}><CinematicMonitor access={sessionMonitor(sessions)} session={canonical} home/></Suspense>:<><EmptySessionHome/>{data.schedule&&!data.scheduleError&&!sessions.state.legacyAdopted&&<section className="card"><LegacyAdoption access={sessions} data={data}/></section>}</>}</>:<Dashboard evening={data.evening} formula={data.formula} schedule={data.schedule} scheduleError={data.scheduleError} now={now} pizzaNight={data.pizzaNight} pizzaNightError={data.pizzaNightError} monitoring={monitoring}/>} />
+        <Route path="/" element={!legacyMode&&sessions?<>{canonical?<Suspense fallback={<p role="status">Dein Teig wird geöffnet …</p>}><CinematicMonitor quality={quality} access={sessionMonitor(sessions)} session={canonical} home/></Suspense>:<><EmptySessionHome/>{data.schedule&&!data.scheduleError&&!sessions.state.legacyAdopted&&<section className="card"><LegacyAdoption access={sessions} data={data}/></section>}</>}</>:<Dashboard evening={data.evening} formula={data.formula} schedule={data.schedule} scheduleError={data.scheduleError} now={now} pizzaNight={data.pizzaNight} pizzaNightError={data.pizzaNightError} monitoring={monitoring}/>} />
         <Route path="/teig" element={useSession&&sessions?<SessionDetail access={sessions} view="recipe"/>:!legacyMode&&sessions?<SessionPlanner access={sessions} initialFormula={data.formula} initialSchedule={data.schedule}/>:<Calculator formula={data.formula} save={save} status={status} invalidChanged={setInvalid} monitoring={monitoring} cooking={cooking} />} />
         <Route path="/zeitplan" element={useSession&&sessions?<SessionDetail access={sessions} view="timeline"/>:!legacyMode&&sessions?<SessionPlanner access={sessions} initialFormula={data.formula} initialSchedule={data.schedule}/>:<SchedulePage saved={data.schedule} loadError={data.scheduleError} save={saveTimePlan} remove={deleteTimePlan} hasMonitor={!!data.maturity?.activeId} busy={busy} now={now} editingChanged={setInvalid} />} />
         <Route path="/pizzaabend" element={<PizzaEveningPage saved={data.pizzaNight} loadError={data.pizzaNightError} repository={repo.pizzaNight} busy={busy} run={runPizza} editingChanged={setInvalid} hasLegacy={data.hasLegacy}
           doughCount={currentFormula.count} schedule={currentSchedule} scheduleError={currentScheduleError}
           legacyEvening={data.evening && <section className="card saved-evening"><h2>Bisheriger Pizzaabend</h2><EveningDetails evening={data.evening} /><p className="field-hint">Dieser bisherige Abend bleibt unverändert erhalten und ist in deiner Sicherung enthalten. Er kann hier noch nicht bearbeitet werden.</p></section>} />} />
         <Route path="/rezepte" element={<RecipesPage saved={data.pizzaNight} loadError={data.pizzaNightError} repository={repo.pizzaNight} busy={busy} run={runPizza} editingChanged={setInvalid} hasLegacy={data.hasLegacy} />} />
-        <Route path="/reife-monitor" element={legacyMode?<MaturityPage access={monitoring}/>:<Suspense fallback={<p role="status">Reife-Monitor wird geöffnet …</p>}><CinematicMonitor access={currentMonitor} session={canonical}/></Suspense>}/>
+        <Route path="/reife-monitor" element={legacyMode?<MaturityPage access={monitoring}/>:<Suspense fallback={<p role="status">Reife-Monitor wird geöffnet …</p>}><CinematicMonitor quality={quality} access={currentMonitor} session={canonical}/></Suspense>}/>
         <Route path="/sessions" element={sessions?<SessionIndex access={sessions}/>:<p className="error">Session-Daten nicht lesbar. Bitte unter Einstellungen sichern.</p>}/>
         <Route path="/wissen" element={<KnowledgePage/>}/>
         <Route path="/session/planen" element={sessions?<SessionPlanner key={`planner-${location.search}`} access={sessions} initialFormula={data.formula} initialSchedule={data.schedule}/>:<p>Session-Daten sind nicht verfügbar. Bitte Sicherung herunterladen.</p>}/>
         <Route path="/session" element={canonical&&sessions?<SessionDetail access={sessions}/>:<section className="card"><h1>Dein Teigplan</h1><p>Noch keine aktive Session.</p><Link className="button primary" to="/session/planen">Teig planen</Link></section>}/>
         <Route path="/kochen" element={canonical&&sessions?<Suspense fallback={<p role="status">Kochmodus wird geöffnet …</p>}><SessionCook access={sessions}/></Suspense>:<section className="card"><h1>Zuerst eine Session planen</h1><Link className="button primary" to="/session/planen">Teig planen</Link></section>}/>
+        <Route path="/qualitaet" element={sessions?<Suspense fallback={<p role="status">Qualitätsbereich wird geöffnet …</p>}><QualityPage access={sessions}/></Suspense>:<p>Session-Daten nicht verfügbar. Vollständige Sicherung in den Einstellungen erstellen.</p>}/>
         <Route path="/journal" element={<Placeholder kind="journal" />} />
         <Route path="/einstellungen" element={<Settings hasLegacy={data.hasLegacy} busy={busy} backup={backup} sessions={sessions??undefined} />} />
         <Route path="*" element={<><PageHeading title="Seite nicht gefunden" description="Diese Adresse ist nicht verfügbar." /><Link className="button" to="/">Zum Dashboard</Link></>} />

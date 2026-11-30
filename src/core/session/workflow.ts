@@ -9,7 +9,7 @@ export function guidedSteps(s:PizzaSession) {
 export interface SessionEvent { id:string; label:string; at:string; endsAt?:string; temperatureC?:number; actualKey?:ActualPhase; batch?:number }
 export function sessionTimeline(s:PizzaSession):SessionEvent[]{
   if(s.scheduleRemoved)return[];const phases=calculateSchedule(s.monitor.schedule);const bulk=phases.find(p=>p.id==='bulk'||p.id==='cold-bulk')!;
-  const count=sessionBatches(s).count,minute=60000;let cursor=Date.parse(bulk.at)-(s.monitor.schedule.mixMinutes*(s.preparation.workBudget==='per-batch'?count:1)+s.preparation.autolyseMinutes*count)*minute;
+  const count=sessionBatches(s).count,minute=60000;let cursor=Date.parse(bulk.at)-(s.monitor.schedule.mixMinutes*(s.preparation.workBudget==='per-batch'?count:1)+s.preparation.autolyseMinutes*count+(s.preparation.qualityControl?.restMinutes??0)+(s.preparation.qualityControl?.workMinutes??0))*minute;
   const prep:SessionEvent[]=[];for(let batch=0;batch<count;batch++){
     const before=s.preparation.beforeRestMinutes/(s.preparation.workBudget==='per-batch'?1:count)*minute,after=s.preparation.afterRestMinutes/(s.preparation.workBudget==='per-batch'?1:count)*minute;
     const prefix=count>1?`Charge ${batch+1} · `:'';
@@ -17,7 +17,8 @@ export function sessionTimeline(s:PizzaSession):SessionEvent[]{
     if(s.preparation.autolyseMinutes>0){prep.push({id:`autolyse-${batch}`,label:prefix+'Autolyse',at:new Date(cursor).toISOString(),endsAt:new Date(cursor+s.preparation.autolyseMinutes*minute).toISOString(),batch});cursor+=s.preparation.autolyseMinutes*minute}
     prep.push({id:`knead-${batch}`,label:prefix+'Hefe/Salz, fertigkneten und entnehmen (Planbudget)',at:new Date(cursor).toISOString(),endsAt:new Date(cursor+after).toISOString(),batch});cursor+=after;
   }
-  return [...prep,...phases.filter(p=>p.id!=='mix').map(p=>({...p,actualKey:p.id==='cold-bulk'&&s.monitor.schedule.version===1?'cold' as const:({bulk:'bulk','cold-bulk':'bulk',balls:'balls','cold-balls':'balls',acclimate:'acclimate',preheat:'preheat',bake:'bake'}as const)[p.id as Exclude<typeof p.id,'mix'>]}))].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+  if(s.preparation.qualityControl){const control=s.preparation.qualityControl;for(const [id,label,duration]of [['quality-check','Gemeinsam: Fenstertest, Temperatur und Dehnen/Falten',control.workMinutes],['quality-rest','Gemeinsame anfängliche Teigruhe',control.restMinutes]] as const){if(duration>0)prep.push({id,label,at:new Date(cursor).toISOString(),endsAt:new Date(cursor+duration*minute).toISOString(),batch:0});cursor+=duration*minute;}}
+  return [...prep,...phases.filter(p=>p.id!=='mix').map(p=>({...p,...(s.preparation.qualityControl&&['bulk','cold-bulk'].includes(p.id)?{label:p.label.replace('Ende Kneten · ','')}:{}),actualKey:p.id==='cold-bulk'&&s.monitor.schedule.version===1?'cold' as const:({bulk:'bulk','cold-bulk':'bulk',balls:'balls','cold-balls':'balls',acclimate:'acclimate',preheat:'preheat',bake:'bake'}as const)[p.id as Exclude<typeof p.id,'mix'>]}))].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
 }
 export const preparationStart=(s:PizzaSession)=>sessionTimeline(s)[0]?.at;
 export function sessionWarning(s:PizzaSession,now=Date.now()) {
