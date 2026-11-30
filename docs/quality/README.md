@@ -17,11 +17,11 @@ Echte Screenshots des Produktionsbuilds mit isolierten Beispieldaten. Primärer 
 
 ## Prüfungen
 
-- `npm run check`: **355 Tests in 27 Dateien**, Typecheck und Produktionsbuild erfolgreich. Enthält die vorhandenen 324 Main-Tests und 31 neue Qualitäts-/Speicher-/UI-Fälle.
+- `npm run check`: **356 Tests in 27 Dateien**, Typecheck und Produktionsbuild erfolgreich. Enthält die vorhandenen 324 Main-Tests und 32 neue Qualitäts-/Speicher-/UI-Fälle.
 - Chromium **320 / 393 / 430 / 1280 px**, jeweils Hell/Dunkel: Wassertemperatur-Schätzung, Fenstertest, kombinierte Beobachtungen, lokales Foto, tatsächliche Steinmessung, mehrere Symptome und vorgemerkte Verbesserung.
 - Offline-Neustart stellt Protokoll, Messungen, Fotos und Verbesserungsauftrag unverändert wieder her.
 - Vorhandene Datensätze bleiben im Qualitätsablauf identisch; ausschließlich `forno:quality:v1` wird verändert.
-- Referenzprofil: keine Speicherung durch bloße Auswahl, erst nach Vorschau und Bestätigung; 40 Minuten gemeinsames Zusatzbudget, unveränderte 48 Stunden Gare und ein zusammengefasster Zubereitungsblock.
+- Referenzprofil: keine Speicherung durch bloße Auswahl, erst nach Vorschau und Bestätigung in einem neuen Entwurf; aktiver Teig bleibt erhalten. 40 Minuten gemeinsames Zusatzbudget, unveränderte 48 Stunden Gare und ein zusammengefasster Zubereitungsblock.
 - Keine horizontalen Überläufe oder JavaScript-Laufzeitfehler im geprüften Ablauf.
 - Visuell geprüft: aktiver Monitor in beiden Themes, Vorbereitung und Referenz-Zeitplan bei 393 px. Kennwertdetails wurden verdichtet und lange Zustandslabels im Monitor gekürzt; vollständige Begründung bleibt erreichbar.
 

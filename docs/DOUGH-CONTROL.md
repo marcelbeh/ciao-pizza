@@ -42,7 +42,7 @@ Kalibrieren ist vor dem tatsächlichen Stockgare-Start möglich: Raum-, Mehl-, W
 
 Vergleichbare gespeicherte Kalibrierungen: gleiches Gerät, gleiche dokumentierte Mehlbezeichnung, gleiche Knetdauer, gleiche Autolyse, Hydration innerhalb ±2 Prozentpunkten, Mehl je Charge innerhalb ±20 %. Diese Auswahlgrenzen sind praktische App-Filter, keine wissenschaftlichen Fehlergrenzen. Der mittlere sortierte Faktor kann bewusst übernommen werden; Ablauf, Mehl- und Mengenunterschiede begrenzen die Aussagekraft. Bei mehreren Chargen bleibt die gemeinsame Endtemperatur ein Erfahrungswert, kein Sensorwert je Charge.
 
-Persönliches 48-h-Ziel: **23–24 °C**, im Protokoll änderbar. Die Bewertung hat lückenlose Grenzen: unter Ziel−3 deutlich darunter, bis Zielbeginn darunter, Zielbereich inklusive Grenzen, bis Zielende+2 darüber, danach deutlich darüber. Daher sind auch 22,5 und 24,5 °C eindeutig eingeordnet. Keine automatische Gärzeitkorrektur.
+Persönliches 48-h-Ziel: **23–24 °C am Knetende**, im Protokoll änderbar. Nach bestätigtem Stockgare-Start zeigt die Temperaturkarte stattdessen eine neutrale Gärmessung; kalter Teig wird nicht gegen das Knet-Endziel bewertet. Die Bewertung hat lückenlose Grenzen: unter Ziel−3 deutlich darunter, bis Zielbeginn darunter, Zielbereich inklusive Grenzen, bis Zielende+2 darüber, danach deutlich darüber. Daher sind auch 22,5 und 24,5 °C eindeutig eingeordnet. Keine automatische Gärzeitkorrektur.
 
 ### Qualität im Kochablauf
 
@@ -56,9 +56,11 @@ Der bestehende einmalige Guided-Cooking-Durchlauf für alle Chargen bleibt erhal
 
 Der Fenstertest ist ein qualitativer Hinweis. Bei hoher gemessener Temperatur wird nicht pauschal weiteres Kneten empfohlen. Autolyse, Mehl, Hydration, Ruhe und schonendes Falten werden mitbedacht. Eigene SVG-Anleitungen erläutern Membran, Falten und Rundwirken. Im aufklappbaren Chargenbereich können einzelne Temperaturen und Auffälligkeiten dokumentiert werden, ohne jede Charge durchklicken zu müssen.
 
-Die tatsächliche Anfangsruhe muss ausdrücklich gestartet/gespeichert werden. Der Timer benutzt den gespeicherten Zeitpunkt und läuft nach Neustart weiter. Ablauf bestätigt keine Teigreife, startet keine Gare und garantiert keinen Hintergrundalarm.
+Die tatsächliche Anfangsruhe muss ausdrücklich vor dem bestätigten Gärbeginn gestartet/gespeichert werden; nach begonnener Gare wird kein rückwirkender Start erlaubt. Der Timer benutzt den gespeicherten Zeitpunkt und läuft nach Neustart weiter. Ablauf bestätigt keine Teigreife, startet keine Gare und garantiert keinen Hintergrundalarm.
 
 ### Zeitplanung und optionales Referenzprofil
+
+„Profil im Backplan prüfen“ öffnet immer einen **neuen Planentwurf**, auch wenn der aktuelle Teig bereits begonnen oder abgeschlossen ist. Der aktive Plan wird nicht zur Bearbeitung dieses Referenzprofils entsperrt.
 
 Das Referenzprofil wird nur über **Profil im Backplan prüfen → Referenzprofil in Entwurf übernehmen → Vorschau → Speichern** angewendet. Kein automatisches Überschreiben.
 
