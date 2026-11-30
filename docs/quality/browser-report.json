@@ -10,7 +10,7 @@
     "430 dark: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
     "1280 light: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
     "1280 dark: amounts unchanged; water estimate, window test, joint observation, photo, stone, symptoms, improvement transfer, offline reload; only quality key changed",
-    "Reference profile: explicit preview/save, 40min shared extra preparation, one grouped timeline, no write before save"
+    "Reference profile: explicit preview/save, 40min shared extra preparation, one grouped timeline, no write before save, original active plan preserved"
   ],
   "errors": [],
   "physicalIphone": false,

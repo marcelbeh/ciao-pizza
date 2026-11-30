@@ -60,6 +60,8 @@ Die tatsächliche Anfangsruhe muss ausdrücklich gestartet/gespeichert werden. D
 
 ### Zeitplanung und optionales Referenzprofil
 
+„Profil im Backplan prüfen“ öffnet immer einen **neuen Planentwurf**, auch wenn der aktuelle Teig bereits begonnen oder abgeschlossen ist. Der aktive Plan wird nicht zur Bearbeitung dieses Referenzprofils entsperrt.
+
 Das Referenzprofil wird nur über **Profil im Backplan prüfen → Referenzprofil in Entwurf übernehmen → Vorschau → Speichern** angewendet. Kein automatisches Überschreiben.
 
 - Caputo Pizzeria, 64 % Wasser, 3 % Salz, 0,1 % Trockenhefe (1 g/kg).
