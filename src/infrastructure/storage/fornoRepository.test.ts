@@ -15,6 +15,12 @@ describe("FORNO. additive migration and persistence", () => {
     await repo.save(formula);
     expect((await createFornoRepository(db).load()).formula).toEqual(formula);
   });
+  it("preserves a previously saved 66-percent hydration recipe when defaults change to 64 percent",async()=>{
+    const db=store(),saved={version:1,formula:{...defaults,hydration:66,salt:3}};
+    await db.set(FORNO_KEY,saved);
+    expect((await createFornoRepository(db).load()).formula).toEqual(saved.formula);
+    expect(await db.get(FORNO_KEY)).toEqual(saved);
+  });
   it("copies a compatible V2 plan and preserves personal recipes, photos, profiles and unknown fields exactly", async () => {
     const db = store();
     const original = { version: 2, dough: { active: compatible(), profiles: [{ id: "old", name: "Mein Teig" }] },

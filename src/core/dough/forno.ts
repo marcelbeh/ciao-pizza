@@ -10,7 +10,7 @@ export interface Formula {
   flourProfile: string;
 }
 export const defaults: Formula = {
-  count: 8, ballGrams: 280, hydration: 66, salt: 3,
+  count: 8, ballGrams: 280, hydration: 64, salt: 3,
   yeastPercent: 0.1, flourProfile: "Caputo Pizzeria 00",
 };
 export const ranges = {
