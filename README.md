@@ -44,6 +44,8 @@ Gerätequellen, Grenzen und Screenshots](docs/P7.md).
 
 [P7 Experience: neue Oberfläche, einmaliger Chargenablauf, Budget-Kompatibilität und Abnahme](docs/P7-EXPERIENCE.md).
 
+Neue Vorgaben: **64 % Hydration und 3 % Salz vom Mehlgewicht**, auch im optionalen 48-Stunden-Profil. Gespeicherte Rezepturen und Teigpläne werden nicht automatisch verändert.
+
 ## Entwickeln
 
 Node.js >=22.12 (empfohlen 24 LTS), npm:
@@ -61,7 +63,7 @@ npm run preview
 
 ## P1
 
-- Sofortige Mengenberechnung mit acht Pizzen à 280 g, 66 % Hydration, 3 % Salz, 0,1 % Trockenhefe und Caputo Pizzeria 00 als Ausgangswerten.
+- Sofortige Mengenberechnung mit acht Pizzen à 280 g, 64 % Hydration, 3 % Salz, 0,1 % Trockenhefe und Caputo Pizzeria 00 als Ausgangswerten.
 - Optionale TM5-Rezeptansicht mit dynamischen Mengen, persönlicher 400-g-Mehl-Aufteilung, 30 Minuten Autolyse und gemeinsamer Teigtemperatur im Reifemonitor. Konkrete Geräteintervalle und allgemeine Hersteller-Chargengrenze sind nicht bestätigt. [Ablauf, Quellen und Grenzen](docs/P4-MATURITY-TM5.md).
 - Mehl = Gesamtteig / (1 + Hydration/100 + Salz/100 + Trockenhefe/100). Der vorhandene Berechnungskern bleibt erhalten. Zwischenwerte werden nicht gerundet.
 - Automatisches lokales Speichern gültiger Änderungen; Fehler werden sichtbar angezeigt. Ungültige Eingaben überschreiben keine gespeicherten Werte.

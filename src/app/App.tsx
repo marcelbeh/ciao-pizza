@@ -145,7 +145,7 @@ function Calculator({ formula, save, status, invalidChanged, monitoring, cooking
       <div className="quantity-grid">{field("count", "Pizzen", true)}{field("ballGrams", "g", true)}</div>
       <div className="hydration-field">{field("hydration", "%")}
         <input className="hydration-slider" type="range" disabled={monitoring.editing} aria-label="Hydration per Schieberegler"
-          min="40" max="100" step="0.1" value={Number.isFinite(candidate.hydration) ? Math.min(100, Math.max(40, candidate.hydration)) : 66}
+          min="40" max="100" step="0.1" value={Number.isFinite(candidate.hydration) ? Math.min(100, Math.max(40, candidate.hydration)) : defaults.hydration}
           onChange={e => change("hydration", e.target.value)} />
         <div className="range-labels"><span>40 %</span><span>100 %</span></div></div>
       <label className="flour-field" htmlFor="flour">Dein Mehl<input id="flour" disabled={monitoring.editing} value={flourDraft}

@@ -3,10 +3,11 @@ import { calculateFormula, defaults, formulaIssues } from "./forno";
 
 describe("FORNO. mass balance", () => {
   it("calculates the requested defaults, including precise dry yeast", () => {
+    expect(defaults).toMatchObject({hydration:64,salt:3});
     const result = calculateFormula(defaults);
-    const flour = 2240 / 1.691;
+    const flour = 2240 / 1.671;
     expect(result.ingredients.flour).toBeCloseTo(flour, 10);
-    expect(result.ingredients.water).toBeCloseTo(flour * .66, 10);
+    expect(result.ingredients.water).toBeCloseTo(flour * .64, 10);
     expect(result.ingredients.salt).toBeCloseTo(flour * .03, 10);
     expect(result.ingredients.yeast).toBeCloseTo(flour * .001, 10);
     expect(result.total).toBeCloseTo(2240, 10);
