@@ -1,4 +1,4 @@
-import type { SchedulePlan } from '../schedule/plan';
+import type { SchedulePlan } from "../schedule/plan";
 
 /**
  * Plausibility check for the yeast share against the planned fermentation. This is a coarse guideline
@@ -20,7 +20,12 @@ export const YEAST_TOLERANCE = 2.5;
 export function equivalentHours(schedule: SchedulePlan): number {
   const activity = (celsius: number) => Math.pow(2, (celsius - REFERENCE_C) / HALVING_C);
   const room = schedule.version === 1 ? schedule.bulkHours + schedule.ballHours : schedule.acclimationHours;
-  const cold = schedule.version === 1 ? (schedule.method === 'cold' ? schedule.coldHours : 0) : schedule.coldBulkHours + schedule.coldBallHours;
+  const cold =
+    schedule.version === 1
+      ? schedule.method === "cold"
+        ? schedule.coldHours
+        : 0
+      : schedule.coldBulkHours + schedule.coldBallHours;
   return room * activity(schedule.roomC) + cold * activity(schedule.fridgeC);
 }
 
@@ -31,7 +36,7 @@ export function guidelineDryYeastPercent(schedule: SchedulePlan): number {
 }
 
 export interface YeastCheck {
-  level: 'ok' | 'high' | 'low' | 'none';
+  level: "ok" | "high" | "low" | "none";
   /** Guideline in the user's yeast kind, percent of flour. */
   guidelinePercent: number;
   /** Entered share divided by the guideline. */
@@ -39,23 +44,31 @@ export interface YeastCheck {
   equivalentHours: number;
 }
 
-export function checkYeast(yeastPercent: number, yeastKind: 'instant' | 'fresh', schedule: SchedulePlan): YeastCheck {
+export function checkYeast(yeastPercent: number, yeastKind: "instant" | "fresh", schedule: SchedulePlan): YeastCheck {
   const dry = guidelineDryYeastPercent(schedule);
-  const guidelinePercent = yeastKind === 'fresh' ? dry * 3 : dry;
+  const guidelinePercent = yeastKind === "fresh" ? dry * 3 : dry;
   const ratio = guidelinePercent > 0 ? yeastPercent / guidelinePercent : Number.POSITIVE_INFINITY;
-  const level = !(yeastPercent > 0) ? 'none' : ratio > YEAST_TOLERANCE ? 'high' : ratio < 1 / YEAST_TOLERANCE ? 'low' : 'ok';
+  const level = !(yeastPercent > 0)
+    ? "none"
+    : ratio > YEAST_TOLERANCE
+      ? "high"
+      : ratio < 1 / YEAST_TOLERANCE
+        ? "low"
+        : "ok";
   return { level, guidelinePercent, ratio, equivalentHours: equivalentHours(schedule) };
 }
 
-const percent = (n: number) => new Intl.NumberFormat('de-DE', { maximumSignificantDigits: 2 }).format(n);
+const percent = (n: number) => new Intl.NumberFormat("de-DE", { maximumSignificantDigits: 2 }).format(n);
 
 /** User-facing German hint, or null when the share is within the corridor. */
-export function yeastHint(yeastPercent: number, yeastKind: 'instant' | 'fresh', schedule: SchedulePlan): string | null {
+export function yeastHint(yeastPercent: number, yeastKind: "instant" | "fresh", schedule: SchedulePlan): string | null {
   const result = checkYeast(yeastPercent, yeastKind, schedule);
-  const kind = yeastKind === 'fresh' ? 'Frischhefe' : 'Trockenhefe';
+  const kind = yeastKind === "fresh" ? "Frischhefe" : "Trockenhefe";
   const guide = `Richtwert für diesen Zeitplan: etwa ${percent(result.guidelinePercent)} % ${kind}.`;
-  if (result.level === 'high') return `Viel Hefe für diese Gärzeit: ${percent(yeastPercent)} % ${kind}. ${guide} Der Teig könnte übergaren. FORNO. ändert die Rezeptur nicht automatisch.`;
-  if (result.level === 'low') return `Wenig Hefe für diese Gärzeit: ${percent(yeastPercent)} % ${kind}. ${guide} Der Teig könnte bis zum Backtermin nicht reif sein. FORNO. ändert die Rezeptur nicht automatisch.`;
-  if (result.level === 'none') return 'Ohne Hefe ist keine Hefegare zu erwarten. Sauerteig wird nicht berechnet.';
+  if (result.level === "high")
+    return `Viel Hefe für diese Gärzeit: ${percent(yeastPercent)} % ${kind}. ${guide} Der Teig könnte übergaren. FORNO. ändert die Rezeptur nicht automatisch.`;
+  if (result.level === "low")
+    return `Wenig Hefe für diese Gärzeit: ${percent(yeastPercent)} % ${kind}. ${guide} Der Teig könnte bis zum Backtermin nicht reif sein. FORNO. ändert die Rezeptur nicht automatisch.`;
+  if (result.level === "none") return "Ohne Hefe ist keine Hefegare zu erwarten. Sauerteig wird nicht berechnet.";
   return null;
 }

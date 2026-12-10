@@ -19,7 +19,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "prompt",
-      includeAssets: ["favicon-brand-v2-32.png", "favicon-brand-v2-64.png", "apple-touch-icon-brand-v2.png", "fonts/*-OFL.txt"],
+      includeAssets: [
+        "favicon-brand-v2-32.png",
+        "favicon-brand-v2-64.png",
+        "apple-touch-icon-brand-v2.png",
+        "fonts/*-OFL.txt",
+      ],
       manifest: {
         id: "/ciao-pizza/",
         name: "FORNO. by Marcel",

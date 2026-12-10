@@ -118,21 +118,9 @@ export const ovens: Record<Oven, string> = {
 };
 export function ovenDefaults(oven: Oven, style: Style) {
   return {
-    ovenC:
-      oven === "home"
-        ? 270
-        : oven === "grill"
-          ? 300
-          : style === "napoletana"
-            ? 450
-            : 320,
+    ovenC: oven === "home" ? 270 : oven === "grill" ? 300 : style === "napoletana" ? 450 : 320,
     preheatMinutes: oven === "pizza" ? 30 : 45,
-    bakeMinutes:
-      oven === "pizza" && style === "napoletana"
-        ? 1.5
-        : oven === "home"
-          ? 8
-          : 5,
+    bakeMinutes: oven === "pizza" && style === "napoletana" ? 1.5 : oven === "home" ? 8 : 5,
   };
 }
 export function createPlan(now = new Date()): DoughPlan {

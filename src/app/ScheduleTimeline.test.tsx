@@ -17,9 +17,13 @@ describe("Day-grouped schedule timeline", () => {
   it("groups steps by local calendar days without changing order or stored timestamps", () => {
     const original = structuredClone(steps);
     const groups = groupTimelineDays(steps);
-    expect(groups.map(day => day.key)).toEqual(["2027-01-08", "2027-01-09", "2027-01-10"]);
-    expect(groups.map(day => day.label)).toEqual(["Freitag, 8. Januar 2027", "Samstag, 9. Januar 2027", "Sonntag, 10. Januar 2027"]);
-    expect(groups.flatMap(day => day.steps)).toEqual(steps);
+    expect(groups.map((day) => day.key)).toEqual(["2027-01-08", "2027-01-09", "2027-01-10"]);
+    expect(groups.map((day) => day.label)).toEqual([
+      "Freitag, 8. Januar 2027",
+      "Samstag, 9. Januar 2027",
+      "Sonntag, 10. Januar 2027",
+    ]);
+    expect(groups.flatMap((day) => day.steps)).toEqual(steps);
     expect(steps).toEqual(original);
   });
   it("renders a timeline, named weekdays, times and a clear next-step marker", () => {
@@ -55,6 +59,8 @@ it("renders cold bulk, cold balls and acclimatisation separately with their own 
   expect(screen.getByRole("heading", { name: "Ende Kneten · Stockgare im Kühlschrank" })).toBeVisible();
   expect(screen.getByRole("heading", { name: "Portionieren/Rundschleifen · Stückgare im Kühlschrank" })).toBeVisible();
   expect(screen.getByRole("heading", { name: "Teiglinge herausnehmen · Akklimatisierung im Raum" })).toBeVisible();
-  expect(screen.getByText("24 Std. · 5 °C")).toBeVisible(); expect(screen.getByText("20 Std. · 5 °C")).toBeVisible();
-  expect(screen.getByText("4 Std. · 23 °C")).toBeVisible(); expect(screen.getByText("30 Min.")).toBeVisible();
+  expect(screen.getByText("24 Std. · 5 °C")).toBeVisible();
+  expect(screen.getByText("20 Std. · 5 °C")).toBeVisible();
+  expect(screen.getByText("4 Std. · 23 °C")).toBeVisible();
+  expect(screen.getByText("30 Min.")).toBeVisible();
 });

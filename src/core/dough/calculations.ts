@@ -1,10 +1,4 @@
-import {
-  styles,
-  ovens,
-  type DoughPlan,
-  type PlannedPhase,
-  type Yeast,
-} from "./model";
+import { styles, ovens, type DoughPlan, type PlannedPhase, type Yeast } from "./model";
 export type Issues = Partial<Record<keyof DoughPlan, string>>;
 export const limits = {
   people: [1, 100, 1],
@@ -32,38 +26,25 @@ export const limits = {
 } as const;
 export type NumericKey = keyof typeof limits;
 export function validatePlan(value: unknown): Issues {
-  if (!value || typeof value !== "object")
-    return { name: "Ungültiger Teigplan." };
+  if (!value || typeof value !== "object") return { name: "Ungültiger Teigplan." };
   const p = value as DoughPlan;
   const issues: Issues = {};
   for (const [key, [min, max, step]] of Object.entries(limits)) {
     const n = p[key as NumericKey];
-    if (
-      typeof n !== "number" ||
-      !Number.isFinite(n) ||
-      n < min ||
-      n > max ||
-      (step === 1 && !Number.isInteger(n))
-    )
-      issues[key as NumericKey] =
-        `Bitte ${min} bis ${max}${step === 1 ? " (ganze Zahl)" : ""} eingeben.`;
+    if (typeof n !== "number" || !Number.isFinite(n) || n < min || n > max || (step === 1 && !Number.isInteger(n)))
+      issues[key as NumericKey] = `Bitte ${min} bis ${max}${step === 1 ? " (ganze Zahl)" : ""} eingeben.`;
   }
   if (p.version !== 1) issues.version = "Unbekannte Planversion.";
-  if (typeof p.id !== "string" || !p.id.trim() || p.id.length > 100)
-    issues.id = "Plan-ID fehlt.";
+  if (typeof p.id !== "string" || !p.id.trim() || p.id.length > 100) issues.id = "Plan-ID fehlt.";
   for (const key of ["name", "flourProfile"] as const)
     if (typeof p[key] !== "string" || !p[key].trim() || p[key].length > 80)
       issues[key] = "Bitte 1 bis 80 Zeichen eingeben.";
   if (!Object.hasOwn(styles, p.style)) issues.style = "Pizzastil wählen.";
   if (!Object.hasOwn(ovens, p.oven)) issues.oven = "Backgerät wählen.";
-  if (!["fresh", "instant"].includes(p.yeastKind))
-    issues.yeastKind = "Hefeart wählen.";
-  if (!["guideline", "manual"].includes(p.yeastMode))
-    issues.yeastMode = "Hefemodus wählen.";
-  if (!["balls", "flour"].includes(p.massMode))
-    issues.massMode = "Mengenbasis wählen.";
-  if (!["direct", "cold"].includes(p.method))
-    issues.method = "Teigführung wählen.";
+  if (!["fresh", "instant"].includes(p.yeastKind)) issues.yeastKind = "Hefeart wählen.";
+  if (!["guideline", "manual"].includes(p.yeastMode)) issues.yeastMode = "Hefemodus wählen.";
+  if (!["balls", "flour"].includes(p.massMode)) issues.massMode = "Mengenbasis wählen.";
+  if (!["direct", "cold"].includes(p.method)) issues.method = "Teigführung wählen.";
   if (
     typeof p.bakeAt !== "string" ||
     !/^\d{4}-\d\d-\d\dT/.test(p.bakeAt) ||
@@ -80,32 +61,17 @@ export function validatePlan(value: unknown): Issues {
   return issues;
 }
 export function assertPlan(p: unknown): asserts p is DoughPlan {
-  if (Object.keys(validatePlan(p)).length)
-    throw new Error("Der Teigplan enthält ungültige Werte.");
+  if (Object.keys(validatePlan(p)).length) throw new Error("Der Teigplan enthält ungültige Werte.");
 }
 export function pizzaCount(people: number, perPerson: number, reserve: number) {
-  if (
-    ![people, perPerson, reserve].every(Number.isFinite) ||
-    people <= 0 ||
-    perPerson <= 0 ||
-    reserve < 0
-  )
+  if (![people, perPerson, reserve].every(Number.isFinite) || people <= 0 || perPerson <= 0 || reserve < 0)
     throw Error("Ungültige Mengenplanung.");
   return Math.ceil(people * perPerson) + reserve;
 }
 /** Coarse house guideline, not a fermentation model. See docs/P1-DOUGH.md. */
 export function yeastGuideline(p: DoughPlan) {
   const warm = p.bulkHours + p.ballHours;
-  const base =
-    p.method === "cold"
-      ? p.coldHours <= 36
-        ? 0.3
-        : 0.15
-      : warm <= 6
-        ? 0.6
-        : warm <= 12
-          ? 0.2
-          : 0.1;
+  const base = p.method === "cold" ? (p.coldHours <= 36 ? 0.3 : 0.15) : warm <= 6 ? 0.6 : warm <= 12 ? 0.2 : 0.1;
   const factor = p.roomC < 20 ? 1.5 : p.roomC > 25 ? 0.65 : 1;
   const freshPercent = base * factor;
   return {
@@ -120,12 +86,9 @@ export function convertYeast(percent: number, from: Yeast, to: Yeast) {
 }
 export function calculateDough(p: DoughPlan) {
   assertPlan(p);
-  const yeastPercent =
-    p.yeastMode === "guideline" ? yeastGuideline(p).percent : p.yeastPercent;
-  const factor =
-    1 + (p.hydration + p.salt + p.oil + p.sugar + yeastPercent) / 100;
-  const flour =
-    p.massMode === "flour" ? p.flourGrams : (p.count * p.ballGrams) / factor;
+  const yeastPercent = p.yeastMode === "guideline" ? yeastGuideline(p).percent : p.yeastPercent;
+  const factor = 1 + (p.hydration + p.salt + p.oil + p.sugar + yeastPercent) / 100;
+  const flour = p.massMode === "flour" ? p.flourGrams : (p.count * p.ballGrams) / factor;
   const ingredients = {
     flour,
     water: (flour * p.hydration) / 100,
@@ -171,84 +134,48 @@ export function plannedPhases(p: DoughPlan): PlannedPhase[] {
   return [
     phase("mix", "Mischen & Kneten", bulk - p.mixMinutes * 60000, bulk, p.doughC),
     phase("bulk", "Stockgare im Raum", bulk, cold, p.roomC),
-    ...(p.method === "cold"
-      ? [phase("cold-bulk", "Kalte Stockgare", cold, balls, p.fridgeC)]
-      : []),
+    ...(p.method === "cold" ? [phase("cold-bulk", "Kalte Stockgare", cold, balls, p.fridgeC)] : []),
     phase("balls", "Stückgare im Raum", balls, bake, p.roomC),
-    phase(
-      "preheat",
-      "Ofen vorheizen",
-      bake - p.preheatMinutes * 60000,
-      bake,
-      p.ovenC,
-    ),
+    phase("preheat", "Ofen vorheizen", bake - p.preheatMinutes * 60000, bake, p.ovenC),
   ];
 }
 export function planWarnings(p: DoughPlan, now = Date.now()): string[] {
   if (Object.keys(validatePlan(p)).length) return [];
   const result: string[] = [];
   if (Date.parse(p.bakeAt) <= now)
-    result.push(
-      "Das Backdatum liegt in der Vergangenheit. Bitte den Termin aktualisieren.",
-    );
+    result.push("Das Backdatum liegt in der Vergangenheit. Bitte den Termin aktualisieren.");
   else if (Date.parse(plannedPhases(p)[0].startsAt) < now)
     result.push(
       "Die geplante Startzeit liegt bereits in der Vergangenheit. Gare verkürzen oder Backtermin verschieben.",
     );
   if (p.method === "direct" && p.bulkHours + p.ballHours > 24)
-    result.push(
-      "Mehr als 24 Stunden Raumgare: außerhalb des Hefe-Richtwertbereichs. Kaltführung prüfen.",
-    );
-  if (
-    p.method === "cold" &&
-    (p.bulkHours + p.ballHours < 3 || p.bulkHours + p.ballHours > 6)
-  )
-    result.push(
-      "Der Kaltführungs-Richtwert setzt 3–6 Stunden warme Gare voraus. Deine warme Gare weicht davon ab.",
-    );
+    result.push("Mehr als 24 Stunden Raumgare: außerhalb des Hefe-Richtwertbereichs. Kaltführung prüfen.");
+  if (p.method === "cold" && (p.bulkHours + p.ballHours < 3 || p.bulkHours + p.ballHours > 6))
+    result.push("Der Kaltführungs-Richtwert setzt 3–6 Stunden warme Gare voraus. Deine warme Gare weicht davon ab.");
   if (p.roomC < 16 || p.roomC > 28)
-    result.push(
-      "Raumtemperatur außerhalb 16–28 °C: Hefe-Richtwerte sind hier besonders unsicher.",
-    );
+    result.push("Raumtemperatur außerhalb 16–28 °C: Hefe-Richtwerte sind hier besonders unsicher.");
   if (p.method === "cold" && p.fridgeC < 3)
-    result.push(
-      "Unter 3 °C ist die Gare deutlich langsamer. Der Hefe-Richtwert setzt etwa 4 °C voraus.",
-    );
+    result.push("Unter 3 °C ist die Gare deutlich langsamer. Der Hefe-Richtwert setzt etwa 4 °C voraus.");
   if (p.method === "cold" && p.fridgeC > 6)
     result.push(
       "Über 6 °C Kühlschranktemperatur: deutlich schnellere Gare möglich. Der Hefe-Richtwert passt nicht zuverlässig.",
     );
-  if (p.doughC > 28)
-    result.push(
-      "Warmer Teig kann deutlich schneller gären. Teigentwicklung beobachten.",
-    );
-  if (
-    p.massMode === "flour" &&
-    (calculateDough(p).ballGrams < 50 || calculateDough(p).ballGrams > 2000)
-  )
-    result.push(
-      "Die Mehlmenge ergibt ungewöhnlich kleine oder große Teiglinge. Bitte Anzahl oder Mehlmenge prüfen.",
-    );
+  if (p.doughC > 28) result.push("Warmer Teig kann deutlich schneller gären. Teigentwicklung beobachten.");
+  if (p.massMode === "flour" && (calculateDough(p).ballGrams < 50 || calculateDough(p).ballGrams > 2000))
+    result.push("Die Mehlmenge ergibt ungewöhnlich kleine oder große Teiglinge. Bitte Anzahl oder Mehlmenge prüfen.");
   if (p.hydration > 70)
     result.push(
       "Hohe Hydration erfordert geeignetes Mehl und Übung. Das Mehlprofil ist keine garantierte Wasseraufnahme.",
     );
   if (p.sugar > 0 && p.ovenC > 350)
-    result.push(
-      "Zucker bei hoher Backtemperatur kann rasch verbrennen. Zucker oder Temperatur reduzieren.",
-    );
+    result.push("Zucker bei hoher Backtemperatur kann rasch verbrennen. Zucker oder Temperatur reduzieren.");
   if (p.style === "napoletana" && p.oven !== "pizza")
     result.push(
       "Neapolitanisch inspiriert: im Haushaltsbackofen oder Grill entsteht ein anderes Backergebnis als im heißen Pizzaofen.",
     );
   if (p.yeastMode === "manual" && p.yeastPercent === 0)
-    result.push(
-      "Ohne Hefe ist keine Hefegare zu erwarten. Sauerteig wird in P1 nicht berechnet.",
-    );
-  if (
-    calculateDough(p).ingredients.yeast < 0.1 &&
-    calculateDough(p).ingredients.yeast > 0
-  )
+    result.push("Ohne Hefe ist keine Hefegare zu erwarten. Sauerteig wird in P1 nicht berechnet.");
+  if (calculateDough(p).ingredients.yeast < 0.1 && calculateDough(p).ingredients.yeast > 0)
     result.push(
       "Sehr kleine Hefemenge: Feinwaage verwenden. Angezeigte Stellen sind Dosierpräzision, keine Gärgarantie.",
     );
