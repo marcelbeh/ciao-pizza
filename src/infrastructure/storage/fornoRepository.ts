@@ -12,6 +12,7 @@ import { createMaturityRepository, MATURITY_KEY } from "./maturityRepository";
 import { createCookRepository, COOK_KEY } from "./cookRepository";
 
 import { createSessionRepository, SESSION_KEY } from "./sessionRepository";
+import { createBakeNightRepository, BAKE_NIGHT_KEY, type BakeNightRepository } from "./bakeNightRepository";
 import { applyRestore, previewRestore, readRestoreUndo, undoRestore, type RestorePreview } from "./restoreBackup";
 
 export const FORNO_KEY = "forno:calculator:v1";
@@ -108,6 +109,7 @@ export function createFornoRepository(store: KeyValueStore) {
     cook,
     sessions,
     ...({ quality: createQualityRepository(store) } as { quality?: QualityRepository }),
+    ...({ bakeNight: createBakeNightRepository(store) } as { bakeNight?: BakeNightRepository }),
     async load() {
       const [saved, workspace, oldDough, rawSchedule] = await Promise.all([
         store.get<unknown>(FORNO_KEY),
@@ -170,6 +172,7 @@ export function createFornoRepository(store: KeyValueStore) {
         COOK_KEY,
         SESSION_KEY,
         QUALITY_KEY,
+        BAKE_NIGHT_KEY,
       ];
       const entries = store.entries
         ? await store.entries()

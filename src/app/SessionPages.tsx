@@ -34,6 +34,8 @@ import {
 import { toLocalInput } from "../core/dough/calculations";
 import { yeastHint } from "../core/dough/yeastCheck";
 import { calendarEvents, sessionCalendar } from "../core/calendar/ics";
+import { shoppingText } from "../core/shopping/list";
+import type { PizzaEvening } from "../core/pizzaNight/model";
 import { formulaIssues, type Formula, type NumericField } from "../core/dough/forno";
 import { useDraftProtection } from "./useDraftProtection";
 import type { SessionAccess } from "./sessionAccess";
@@ -1030,9 +1032,11 @@ export function SessionTimeline({
 export function SessionDetail({
   access,
   view = "overview",
+  evening,
 }: {
   access: SessionAccess;
   view?: "overview" | "recipe" | "timeline";
+  evening?: PizzaEvening | null;
 }) {
   const s = access.session!,
     [error, setError] = useState(""),
@@ -1128,6 +1132,7 @@ export function SessionDetail({
             {s.monitor.formula.flourProfile} · {deviceProfiles[s.device].name} · {sessionBatches(s).count} Charge(n)
           </p>
           <SessionIngredients session={s} />
+          {view === "recipe" && <ShoppingCard session={s} evening={evening ?? null} />}
           <Link className="button primary" to="/kochen">
             {s.locked ? "Kochmodus öffnen" : "Zubereitung starten"}
             <Icon name="arrow" />
@@ -1191,6 +1196,12 @@ export function SessionDetail({
             </button>
           </div>
         </section>
+      )}
+      {!s.scheduleRemoved && (s.actual.balls || s.locked) && (
+        <Link className="button primary" to="/backabend">
+          Backabend öffnen
+          <Icon name="pizza" />
+        </Link>
       )}
       <QualityCue access={access} kind={s.actual.balls ? "bake" : "portion"} />
       <Link className="button" to="/qualitaet?tab=lab">
@@ -1265,6 +1276,43 @@ export function CalendarExport({ session, now }: { session: PizzaSession; now: n
         {count} {count === 1 ? "Termin" : "Termine"} mit Erinnerung für deinen Kalender. Nach Änderungen am Plan erneut
         übernehmen und die alten Termine im Kalender löschen.
       </p>
+    </div>
+  );
+}
+
+/** Shopping list from the frozen recipe plus the pizza-night toppings; shared as plain text. */
+export function ShoppingCard({ session, evening }: { session: PizzaSession; evening: PizzaEvening | null }) {
+  const [shown, setShown] = useState(false),
+    [status, setStatus] = useState("");
+  const text = shoppingText(session, evening);
+  async function share() {
+    setStatus("");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Einkaufsliste", text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setStatus("Einkaufsliste kopiert.");
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      setShown(true);
+      setStatus("Teilen nicht möglich – hier ist die Liste zum Abschreiben.");
+    }
+  }
+  return (
+    <div className="shopping-card">
+      <div className="p3-actions">
+        <button type="button" onClick={() => void share()}>
+          <Icon name="download" />
+          Einkaufsliste teilen
+        </button>
+        <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>
+          {shown ? "Liste ausblenden" : "Liste anzeigen"}
+        </button>
+      </div>
+      {status && <p role="status">{status}</p>}
+      {shown && <pre className="shopping-text">{text}</pre>}
     </div>
   );
 }

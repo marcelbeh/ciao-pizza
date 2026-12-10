@@ -12,6 +12,8 @@ import { PIZZA_NIGHT_KEY } from "./pizzaNightRepository";
 import { QUALITY_KEY } from "./qualityRepository";
 import { SCHEDULE_KEY } from "./scheduleRepository";
 import { SESSION_KEY } from "./sessionRepository";
+import { BAKE_NIGHT_KEY } from "./bakeNightRepository";
+import { assertBakeNightState } from "../../core/bakeNight/model";
 
 export const BACKUP_FORMAT = "forno-preserved-data";
 /** Previous values of every key a restore touched, so the restore can be undone once. */
@@ -36,6 +38,7 @@ export interface RestorePreview {
 
 const labels: Record<string, string> = {
   [SESSION_KEY]: "Pizza-Sessions & Teigpläne",
+  [BAKE_NIGHT_KEY]: "Backabende & Bewertungen",
   [QUALITY_KEY]: "Teigqualität & Backprotokoll",
   [MATURITY_KEY]: "Reifemonitor",
   [PIZZA_NIGHT_KEY]: "Belagrezepte & Pizzaabend",
@@ -50,6 +53,7 @@ export const entryLabel = (key: string) => labels[key] ?? `Weitere Daten (${key}
 /** Known areas must be readable by this version; unknown keys are archived data and restored as they are. */
 const validators: Record<string, (value: unknown) => void> = {
   [SESSION_KEY]: (value) => assertSessionState(migrateSessionState(value)),
+  [BAKE_NIGHT_KEY]: assertBakeNightState,
   [QUALITY_KEY]: assertQualityState,
   [MATURITY_KEY]: assertMaturity,
   [PIZZA_NIGHT_KEY]: assertPizzaNight,

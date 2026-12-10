@@ -42,6 +42,7 @@ const RecipesPage = lazy(() => import("./PizzaNightPages").then((module) => ({ d
 const PizzaEveningPage = lazy(() =>
   import("./PizzaNightPages").then((module) => ({ default: module.PizzaEveningPage })),
 );
+const BakeNightPage = lazy(() => import("./BakeNightPage").then((module) => ({ default: module.BakeNightPage })));
 const MaturityPage = lazy(() => import("./MaturityPage").then((module) => ({ default: module.MaturityPage })));
 const MaturityCompact = lazy(() => import("./MaturityPage").then((module) => ({ default: module.MaturityCompact })));
 const ThermomixBatches = lazy(() =>
@@ -614,6 +615,7 @@ function Settings({
           </p>
           <nav className="dough-extra-links" aria-label="Weitere Bereiche">
             <Link to="/qualitaet">Teigqualität & Backprotokoll</Link>
+            <Link to="/backabend">Backabend</Link>
             <Link to="/sessions">Gespeicherte Teigpläne</Link>
             <Link to="/rezepte">Belagrezepte</Link>
             <Link to="/pizzaabend">Pizzaabend & Beläge</Link>
@@ -769,6 +771,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
       "/session/planen": "Teig planen",
       "/kochen": "Guided Cooking",
       "/qualitaet": "Teigqualität & Dough Lab",
+      "/backabend": "Backabend",
     };
     document.title = `${titles[location.pathname] ?? "Seite nicht gefunden"} · FORNO. by Marcel`;
     const target = location.hash === "#zutaten" ? document.getElementById("zutaten") : null;
@@ -1090,7 +1093,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
                 path="/teig"
                 element={
                   useSession && sessions ? (
-                    <SessionDetail access={sessions} view="recipe" />
+                    <SessionDetail access={sessions} view="recipe" evening={data.pizzaNight?.evening ?? null} />
                   ) : !legacyMode && sessions ? (
                     <SessionPlanner access={sessions} initialFormula={data.formula} initialSchedule={data.schedule} />
                   ) : (
@@ -1250,6 +1253,18 @@ function Workspace({ repo }: { repo: FornoRepository }) {
                   ) : (
                     <p>Session-Daten nicht verfügbar. Vollständige Sicherung in den Einstellungen erstellen.</p>
                   )
+                }
+              />
+              <Route
+                path="/backabend"
+                element={
+                  <Suspense fallback={<p role="status">Backabend wird geöffnet …</p>}>
+                    <BakeNightPage
+                      repository={repo.bakeNight}
+                      session={canonical}
+                      evening={data.pizzaNight?.evening ?? null}
+                    />
+                  </Suspense>
                 }
               />
               <Route path="/journal" element={<Navigate to="/" replace />} />

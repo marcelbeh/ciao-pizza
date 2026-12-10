@@ -4746,3 +4746,74 @@ summary {
 .restore-card .success {
   color: var(--olive);
 }
+
+/* Backabend */
+.bake-current {
+  text-align: center;
+  transition: background-color 0.2s ease;
+}
+.bake-current h2 {
+  margin-block: var(--space-1);
+}
+.bake-current.turn-due {
+  background: var(--accent-soft);
+  outline: 3px solid var(--accent);
+}
+.bake-timer {
+  font-size: clamp(56px, 18vw, 96px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin: var(--space-2) 0 var(--space-1);
+}
+.bake-turn {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.turn-due .bake-turn {
+  color: var(--accent);
+}
+.bake-queue,
+.bake-done,
+.bake-preview {
+  padding-left: var(--space-3);
+}
+.bake-done {
+  list-style: none;
+  padding: 0;
+}
+.bake-queue li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: 6px;
+}
+.bake-queue li span {
+  flex: 1;
+}
+.bake-done li + li {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+}
+.bake-stone,
+.bake-add {
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.bake-stone label,
+.bake-add label {
+  flex: 1 1 180px;
+}
+.shopping-card {
+  margin-block: var(--space-2);
+}
+.shopping-text {
+  white-space: pre-wrap;
+  font-family: inherit;
+  background: var(--surface-raised);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+}
