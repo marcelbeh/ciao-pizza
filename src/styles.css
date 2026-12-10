@@ -4834,3 +4834,6 @@ summary {
 .learned-evidence ul {
   padding-left: var(--space-3);
 }
+.bake-done .quality-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

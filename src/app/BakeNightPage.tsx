@@ -274,7 +274,7 @@ export function BakeNightPage({
           ? "Bildschirm bleibt an."
           : wakeLock === "unsupported"
             ? "Dein Browser kann den Bildschirm nicht wach halten."
-            : "Bildschirm-Sperre aktiv."}
+            : "Bildschirm kann ausgehen – Backabend bleibt gespeichert."}
       </p>
       <section className={`card bake-current ${current && turnDue(elapsed) ? "turn-due" : ""}`} aria-live="polite">
         {current ? (
