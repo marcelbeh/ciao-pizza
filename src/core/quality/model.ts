@@ -31,7 +31,7 @@ export type Symptom=keyof typeof symptoms;
 export const improvements={temperature:'Teigendtemperatur messen und Knetwärme begrenzen',gluten:'Fenstertest und Ruhe/Falten vor längerem Kneten prüfen',flour:'Mehlwechsel und Wasseraufnahme kontrolliert vergleichen',fermentation:'Phasen, Ist-Zeiten und Teigbeobachtungen gemeinsam prüfen',opening:'Schonend öffnen und den Rand erhalten',stone:'Stein an mehreren Stellen und zwischen Pizzen messen',handling:'Belegte Pizza zeitnah und mit trockener Schaufel einschießen',yeast:'Hefelagerung und tatsächliche Dosierung kontrollieren'} as const;
 export type Improvement=keyof typeof improvements;
 function bad():never{throw Error('Ungültige oder unbekannte Qualitätsdaten. Bitte vollständige Sicherung erstellen.');}
-function shape(v:unknown,keys:string[]){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==keys.length||keys.some(k=>!Object.hasOwn(v,k)))bad()}
+function shape(v:unknown,keys:string[]){if(!v||typeof v!=='object'||Array.isArray(v)||keys.some(k=>!Object.hasOwn(v,k)))bad()}
 function text(v:unknown,max:number){if(typeof v!=='string'||v.length>max||v!==v.trim())bad()}
 function number(v:unknown,min:number,max:number,nullable=false){if(nullable&&v===null)return;if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)bad()}
 function id(v:unknown){if(typeof v!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(v))bad()}

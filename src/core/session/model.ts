@@ -42,12 +42,12 @@ export function updateSessionPlan(s:PizzaSession,formula:Formula,schedule:Schedu
   if(!s.locked)s.cooking={step:'prepare',batch:0,timer:{endAt:null,remainingMs:s.preparation.autolyseMinutes*60000},done:[]};
 }
 const validId=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
-function shape(v:unknown,keys:string[]):Record<string,unknown>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Ungültige Sessiondaten.');const r=v as Record<string,unknown>;if(Object.keys(r).length!==keys.length||keys.some(k=>!Object.hasOwn(r,k)))throw Error('Unbekannte Sessionstruktur.');return r;}
+function shape(v:unknown,keys:string[]):Record<string,unknown>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Ungültige Sessiondaten.');const r=v as Record<string,unknown>;if(keys.some(k=>!Object.hasOwn(r,k)))throw Error('Unbekannte Sessionstruktur.');return r;}
 export function assertSession(value:unknown):asserts value is PizzaSession {
   shape(value,['version','id','revision','name','createdAt','updatedAt','recipe','device','timeZone','bakeUntil','monitor','preparation','locked','completed','scheduleRemoved','actual','cooking','origin']);const s=value as PizzaSession;
   if(s.version!==1||!validId(s.id)||!Number.isSafeInteger(s.revision)||s.revision<0||typeof s.name!=='string'||!s.name.trim()||s.name!==s.name.trim()||s.name.length>80||!['new','legacy'].includes(s.origin))throw Error('Ungültige Session.');
   iso(s.createdAt);iso(s.updatedAt);if(s.updatedAt<s.createdAt)throw Error('Ungültiger Änderungszeitpunkt.');assertDevice(s.device);if(typeof s.timeZone!=='string'||!s.timeZone)throw Error('Ungültige Zeitzone.');try{new Intl.DateTimeFormat('de',{timeZone:s.timeZone})}catch{throw Error('Ungültige Zeitzone.')}
-  shape(s.recipe,['id','version']);if(!['forno-autolyse','marcel-64'].includes(s.recipe.id)||s.recipe.version!==1)throw Error('Unbekannte Rezeptversion.');assertMonitor(s.monitor);if(s.monitor.id!==s.id||s.monitor.yeastGrams!==calculateFormula(s.monitor.formula).ingredients.yeast)throw Error('Widersprüchliche Session-Rezeptur.');
+  shape(s.recipe,['id','version']);if(!['forno-autolyse','marcel-64'].includes(s.recipe.id)||s.recipe.version!==1)throw Error('Unbekannte Rezeptversion.');assertMonitor(s.monitor);if(s.monitor.id!==s.id||(!s.locked&&!sameAmount(s.monitor.yeastGrams,calculateFormula(s.monitor.formula).ingredients.yeast)))throw Error('Widersprüchliche Session-Rezeptur.');
   if(s.bakeUntil!==null){iso(s.bakeUntil);if(Date.parse(s.bakeUntil)<=Date.parse(s.monitor.schedule.bakeAt)||Date.parse(s.bakeUntil)-Date.parse(s.monitor.schedule.bakeAt)>12*3600000)throw Error('Das Backfenster muss nach dem Backbeginn liegen und höchstens 12 Stunden dauern.');}
   shape(s.preparation,['autolyseMinutes','beforeRestMinutes','afterRestMinutes',...(Object.hasOwn(s.preparation,'workBudget')?['workBudget']:[]),...(Object.hasOwn(s.preparation,'qualityControl')?['qualityControl']:[])]);if(s.preparation.workBudget!==undefined&&s.preparation.workBudget!=='per-batch')throw Error('Unbekanntes Arbeitsbudget.');if(!Number.isInteger(s.preparation.autolyseMinutes))throw Error('Autolyse in ganzen Minuten angeben.');for(const [key,n]of Object.entries(s.preparation).filter(([key])=>key!=='workBudget'&&key!=='qualityControl'))if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>(key==='autolyseMinutes'?240:60))throw Error('Ungültiges Vorbereitungsbudget.');
   if(Object.hasOwn(s.preparation,'qualityControl')){shape(s.preparation.qualityControl,['restMinutes','workMinutes']);for(const n of Object.values(s.preparation.qualityControl!))if(!Number.isFinite(n)||n<0||n>120)throw Error('Ungültiges Qualitätszeitbudget.');}
@@ -63,5 +63,26 @@ export function assertSession(value:unknown):asserts value is PizzaSession {
 }
 export function assertSessionState(value:unknown):asserts value is SessionState {
   shape(value,['version','defaultDevice','activeId','sessions','legacyAdopted']);const s=value as SessionState;if(s.version!==1||typeof s.legacyAdopted!=='boolean'||!Array.isArray(s.sessions)||s.sessions.length>50)throw Error('Unbekannte Sessions-Version.');assertDevice(s.defaultDevice);const ids=new Set();for(const session of s.sessions){assertSession(session);if(ids.has(session.id))throw Error('Doppelte Session-ID.');ids.add(session.id)}if(s.activeId!==null&&!ids.has(s.activeId))throw Error('Session-Verweis ungültig.');
+}
+/** Rounding-tolerant comparison for derived gram values. */
+export function sameAmount(a:number,b:number){return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b));}
+export const SESSION_SCHEMA_VERSION=1;
+/**
+ * Read-side migration chain for stored session state. It never writes by itself:
+ * repositories persist the result only together with an explicit user change.
+ * - Unknown future versions are left untouched so validation reports them instead of guessing.
+ * - Derived values of sessions that have not started (planned yeast grams) are recalculated, so a
+ *   corrected or re-rounded calculation never makes saved plans unreadable. Started sessions keep
+ *   their frozen snapshot.
+ */
+export function migrateSessionState(raw:unknown):unknown{
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return raw;
+  const state=structuredClone(raw) as {version?:unknown;sessions?:unknown};
+  if(state.version!==SESSION_SCHEMA_VERSION||!Array.isArray(state.sessions))return state;
+  for(const s of state.sessions as Partial<PizzaSession>[]){
+    if(!s||typeof s!=='object'||s.locked!==false||!s.monitor||typeof s.monitor!=='object')continue;
+    try{if(!Object.keys(formulaIssues(s.monitor.formula)).length)s.monitor.yeastGrams=calculateFormula(s.monitor.formula).ingredients.yeast}catch{/* left for validation */}
+  }
+  return state;
 }
 export { defaults };

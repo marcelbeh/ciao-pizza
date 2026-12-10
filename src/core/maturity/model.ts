@@ -32,7 +32,7 @@ function fail(): never { throw Error('Ungültige oder unbekannte Reifemonitor-Da
 function record(value: unknown, required: string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return fail();
   const row = value as Record<string, unknown>;
-  if (required.some(key => !Object.hasOwn(row, key)) || Object.keys(row).some(key => !required.includes(key))) fail();
+  if (required.some(key => !Object.hasOwn(row, key))) fail();
   return row;
 }
 function id(value: unknown) { if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(value)) fail(); }
