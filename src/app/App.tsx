@@ -19,12 +19,10 @@ import {
 import { createIndexedDbStore } from "../infrastructure/storage/indexedDbStore";
 import { PwaNotice } from "../infrastructure/pwa/PwaNotice";
 import { PageHeading } from "../components/PageHeading";
-import { SchedulePage, formatScheduleTime } from "./SchedulePage";
+import { formatScheduleTime } from "./ScheduleTimeline";
 import { nextScheduleSteps, type SchedulePlan } from "../core/schedule/plan";
-import { RecipesPage, PizzaEveningPage } from "./PizzaNightPages";
 import { pizzaCount, type PizzaNightState } from "../core/pizzaNight/model";
-import { ThermomixBatches } from "../components/ThermomixBatches";
-import { MaturityCompact, MaturityPage, type MonitorAccess } from "./MaturityPage";
+import type { MonitorAccess } from "./MaturityPage";
 import type { CookAccess } from "../components/CookMode";
 import type { CookSession } from "../core/dough/cookSession";
 import type { MaturityState } from "../core/maturity/model";
@@ -38,6 +36,17 @@ const CinematicMonitor = lazy(() =>
 );
 const QualityPage = lazy(() => import("./QualityPage").then((module) => ({ default: module.QualityPage })));
 const SessionCook = lazy(() => import("./SessionCook").then((module) => ({ default: module.SessionCook })));
+// Rarely used areas (toppings, pizza night, previous tools) load on demand to keep the start bundle small.
+const SchedulePage = lazy(() => import("./SchedulePage").then((module) => ({ default: module.SchedulePage })));
+const RecipesPage = lazy(() => import("./PizzaNightPages").then((module) => ({ default: module.RecipesPage })));
+const PizzaEveningPage = lazy(() =>
+  import("./PizzaNightPages").then((module) => ({ default: module.PizzaEveningPage })),
+);
+const MaturityPage = lazy(() => import("./MaturityPage").then((module) => ({ default: module.MaturityPage })));
+const MaturityCompact = lazy(() => import("./MaturityPage").then((module) => ({ default: module.MaturityCompact })));
+const ThermomixBatches = lazy(() =>
+  import("../components/ThermomixBatches").then((module) => ({ default: module.ThermomixBatches })),
+);
 import { ThemeSwitch } from "../components/ThemeSwitch";
 import { RestoreCard } from "./RestoreCard";
 
@@ -164,7 +173,9 @@ function Dashboard({
           </p>
         </div>
       </section>
-      <MaturityCompact access={monitoring} />
+      <Suspense fallback={null}>
+        <MaturityCompact access={monitoring} />
+      </Suspense>
       <div className="dashboard-grid">
         <section className="card plan-summary" aria-labelledby="current-plan-title">
           <div className="card-heading">
@@ -494,11 +505,13 @@ function Calculator({
         </section>
       </div>
       {result && (
-        <ThermomixBatches
-          cook={cooking}
-          ingredients={result.ingredients}
-          access={{ ...monitoring, formula: candidate }}
-        />
+        <Suspense fallback={null}>
+          <ThermomixBatches
+            cook={cooking}
+            ingredients={result.ingredients}
+            access={{ ...monitoring, formula: candidate }}
+          />
+        </Suspense>
       )}
       <p className={`save-status ${status.includes("fehlgeschlagen") ? "error" : "muted"}`} role="status">
         {status}
@@ -1032,238 +1045,240 @@ function Workspace({ repo }: { repo: FornoRepository }) {
             </div>
           )
         ) : (
-          <Routes>
-            <Route
-              path="/"
-              element={
-                !legacyMode && sessions ? (
-                  <>
-                    {canonical ? (
-                      <Suspense fallback={<p role="status">Dein Teig wird geöffnet …</p>}>
-                        <CinematicMonitor
-                          quality={quality}
-                          access={sessionMonitor(sessions)}
-                          session={canonical}
-                          home
-                        />
-                      </Suspense>
-                    ) : (
-                      <>
-                        <EmptySessionHome />
-                        {data.schedule && !data.scheduleError && !sessions.state.legacyAdopted && (
-                          <section className="card">
-                            <LegacyAdoption access={sessions} data={data} />
-                          </section>
-                        )}
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <Dashboard
-                    evening={data.evening}
-                    formula={data.formula}
-                    schedule={data.schedule}
-                    scheduleError={data.scheduleError}
-                    now={now}
-                    pizzaNight={data.pizzaNight}
-                    pizzaNightError={data.pizzaNightError}
-                    monitoring={monitoring}
-                  />
-                )
-              }
-            />
-            <Route
-              path="/teig"
-              element={
-                useSession && sessions ? (
-                  <SessionDetail access={sessions} view="recipe" />
-                ) : !legacyMode && sessions ? (
-                  <SessionPlanner access={sessions} initialFormula={data.formula} initialSchedule={data.schedule} />
-                ) : (
-                  <Calculator
-                    formula={data.formula}
-                    save={save}
-                    status={status}
-                    invalidChanged={setInvalid}
-                    monitoring={monitoring}
-                    cooking={cooking}
-                  />
-                )
-              }
-            />
-            <Route
-              path="/zeitplan"
-              element={
-                useSession && sessions ? (
-                  <SessionDetail access={sessions} view="timeline" />
-                ) : !legacyMode && sessions ? (
-                  <SessionPlanner access={sessions} initialFormula={data.formula} initialSchedule={data.schedule} />
-                ) : (
-                  <SchedulePage
-                    saved={data.schedule}
-                    loadError={data.scheduleError}
-                    save={saveTimePlan}
-                    remove={deleteTimePlan}
-                    hasMonitor={!!data.maturity?.activeId}
+          <Suspense fallback={<p role="status">Wird geöffnet …</p>}>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  !legacyMode && sessions ? (
+                    <>
+                      {canonical ? (
+                        <Suspense fallback={<p role="status">Dein Teig wird geöffnet …</p>}>
+                          <CinematicMonitor
+                            quality={quality}
+                            access={sessionMonitor(sessions)}
+                            session={canonical}
+                            home
+                          />
+                        </Suspense>
+                      ) : (
+                        <>
+                          <EmptySessionHome />
+                          {data.schedule && !data.scheduleError && !sessions.state.legacyAdopted && (
+                            <section className="card">
+                              <LegacyAdoption access={sessions} data={data} />
+                            </section>
+                          )}
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <Dashboard
+                      evening={data.evening}
+                      formula={data.formula}
+                      schedule={data.schedule}
+                      scheduleError={data.scheduleError}
+                      now={now}
+                      pizzaNight={data.pizzaNight}
+                      pizzaNightError={data.pizzaNightError}
+                      monitoring={monitoring}
+                    />
+                  )
+                }
+              />
+              <Route
+                path="/teig"
+                element={
+                  useSession && sessions ? (
+                    <SessionDetail access={sessions} view="recipe" />
+                  ) : !legacyMode && sessions ? (
+                    <SessionPlanner access={sessions} initialFormula={data.formula} initialSchedule={data.schedule} />
+                  ) : (
+                    <Calculator
+                      formula={data.formula}
+                      save={save}
+                      status={status}
+                      invalidChanged={setInvalid}
+                      monitoring={monitoring}
+                      cooking={cooking}
+                    />
+                  )
+                }
+              />
+              <Route
+                path="/zeitplan"
+                element={
+                  useSession && sessions ? (
+                    <SessionDetail access={sessions} view="timeline" />
+                  ) : !legacyMode && sessions ? (
+                    <SessionPlanner access={sessions} initialFormula={data.formula} initialSchedule={data.schedule} />
+                  ) : (
+                    <SchedulePage
+                      saved={data.schedule}
+                      loadError={data.scheduleError}
+                      save={saveTimePlan}
+                      remove={deleteTimePlan}
+                      hasMonitor={!!data.maturity?.activeId}
+                      busy={busy}
+                      now={now}
+                      editingChanged={setInvalid}
+                    />
+                  )
+                }
+              />
+              <Route
+                path="/pizzaabend"
+                element={
+                  <PizzaEveningPage
+                    saved={data.pizzaNight}
+                    loadError={data.pizzaNightError}
+                    repository={repo.pizzaNight}
                     busy={busy}
-                    now={now}
+                    run={runPizza}
                     editingChanged={setInvalid}
+                    hasLegacy={data.hasLegacy}
+                    doughCount={currentFormula.count}
+                    schedule={currentSchedule}
+                    scheduleError={currentScheduleError}
+                    legacyEvening={
+                      data.evening && (
+                        <section className="card saved-evening">
+                          <h2>Bisheriger Pizzaabend</h2>
+                          <EveningDetails evening={data.evening} />
+                          <p className="field-hint">
+                            Dieser bisherige Abend bleibt unverändert erhalten und ist in deiner Sicherung enthalten. Er
+                            kann hier noch nicht bearbeitet werden.
+                          </p>
+                        </section>
+                      )
+                    }
                   />
-                )
-              }
-            />
-            <Route
-              path="/pizzaabend"
-              element={
-                <PizzaEveningPage
-                  saved={data.pizzaNight}
-                  loadError={data.pizzaNightError}
-                  repository={repo.pizzaNight}
-                  busy={busy}
-                  run={runPizza}
-                  editingChanged={setInvalid}
-                  hasLegacy={data.hasLegacy}
-                  doughCount={currentFormula.count}
-                  schedule={currentSchedule}
-                  scheduleError={currentScheduleError}
-                  legacyEvening={
-                    data.evening && (
-                      <section className="card saved-evening">
-                        <h2>Bisheriger Pizzaabend</h2>
-                        <EveningDetails evening={data.evening} />
-                        <p className="field-hint">
-                          Dieser bisherige Abend bleibt unverändert erhalten und ist in deiner Sicherung enthalten. Er
-                          kann hier noch nicht bearbeitet werden.
-                        </p>
-                      </section>
-                    )
-                  }
-                />
-              }
-            />
-            <Route
-              path="/rezepte"
-              element={
-                <RecipesPage
-                  saved={data.pizzaNight}
-                  loadError={data.pizzaNightError}
-                  repository={repo.pizzaNight}
-                  busy={busy}
-                  run={runPizza}
-                  editingChanged={setInvalid}
-                  hasLegacy={data.hasLegacy}
-                />
-              }
-            />
-            <Route
-              path="/reife-monitor"
-              element={
-                legacyMode ? (
-                  <MaturityPage access={monitoring} />
-                ) : (
-                  <Suspense fallback={<p role="status">Reife-Monitor wird geöffnet …</p>}>
-                    <CinematicMonitor quality={quality} access={currentMonitor} session={canonical} />
-                  </Suspense>
-                )
-              }
-            />
-            <Route
-              path="/sessions"
-              element={
-                sessions ? (
-                  <SessionIndex access={sessions} />
-                ) : (
-                  <p className="error">Session-Daten nicht lesbar. Bitte unter Einstellungen sichern.</p>
-                )
-              }
-            />
-            <Route path="/wissen" element={<KnowledgePage />} />
-            <Route
-              path="/session/planen"
-              element={
-                sessions ? (
-                  <SessionPlanner
-                    key={`planner-${location.search}`}
-                    access={sessions}
-                    initialFormula={data.formula}
-                    initialSchedule={data.schedule}
+                }
+              />
+              <Route
+                path="/rezepte"
+                element={
+                  <RecipesPage
+                    saved={data.pizzaNight}
+                    loadError={data.pizzaNightError}
+                    repository={repo.pizzaNight}
+                    busy={busy}
+                    run={runPizza}
+                    editingChanged={setInvalid}
+                    hasLegacy={data.hasLegacy}
                   />
-                ) : (
-                  <p>Session-Daten sind nicht verfügbar. Bitte Sicherung herunterladen.</p>
-                )
-              }
-            />
-            <Route
-              path="/session"
-              element={
-                canonical && sessions ? (
-                  <SessionDetail access={sessions} />
-                ) : (
-                  <section className="card">
-                    <h1>Dein Teigplan</h1>
-                    <p>Noch keine aktive Session.</p>
-                    <Link className="button primary" to="/session/planen">
-                      Teig planen
+                }
+              />
+              <Route
+                path="/reife-monitor"
+                element={
+                  legacyMode ? (
+                    <MaturityPage access={monitoring} />
+                  ) : (
+                    <Suspense fallback={<p role="status">Reife-Monitor wird geöffnet …</p>}>
+                      <CinematicMonitor quality={quality} access={currentMonitor} session={canonical} />
+                    </Suspense>
+                  )
+                }
+              />
+              <Route
+                path="/sessions"
+                element={
+                  sessions ? (
+                    <SessionIndex access={sessions} />
+                  ) : (
+                    <p className="error">Session-Daten nicht lesbar. Bitte unter Einstellungen sichern.</p>
+                  )
+                }
+              />
+              <Route path="/wissen" element={<KnowledgePage />} />
+              <Route
+                path="/session/planen"
+                element={
+                  sessions ? (
+                    <SessionPlanner
+                      key={`planner-${location.search}`}
+                      access={sessions}
+                      initialFormula={data.formula}
+                      initialSchedule={data.schedule}
+                    />
+                  ) : (
+                    <p>Session-Daten sind nicht verfügbar. Bitte Sicherung herunterladen.</p>
+                  )
+                }
+              />
+              <Route
+                path="/session"
+                element={
+                  canonical && sessions ? (
+                    <SessionDetail access={sessions} />
+                  ) : (
+                    <section className="card">
+                      <h1>Dein Teigplan</h1>
+                      <p>Noch keine aktive Session.</p>
+                      <Link className="button primary" to="/session/planen">
+                        Teig planen
+                      </Link>
+                    </section>
+                  )
+                }
+              />
+              <Route
+                path="/kochen"
+                element={
+                  canonical && sessions ? (
+                    <Suspense fallback={<p role="status">Kochmodus wird geöffnet …</p>}>
+                      <SessionCook access={sessions} />
+                    </Suspense>
+                  ) : (
+                    <section className="card">
+                      <h1>Zuerst eine Session planen</h1>
+                      <Link className="button primary" to="/session/planen">
+                        Teig planen
+                      </Link>
+                    </section>
+                  )
+                }
+              />
+              <Route
+                path="/qualitaet"
+                element={
+                  sessions ? (
+                    <Suspense fallback={<p role="status">Qualitätsbereich wird geöffnet …</p>}>
+                      <QualityPage access={sessions} />
+                    </Suspense>
+                  ) : (
+                    <p>Session-Daten nicht verfügbar. Vollständige Sicherung in den Einstellungen erstellen.</p>
+                  )
+                }
+              />
+              <Route path="/journal" element={<Navigate to="/" replace />} />
+              <Route
+                path="/einstellungen"
+                element={
+                  <Settings
+                    hasLegacy={data.hasLegacy}
+                    busy={busy}
+                    backup={backup}
+                    sessions={sessions ?? undefined}
+                    restore={repo.restore}
+                    runRestore={runRestore}
+                  />
+                }
+              />
+              <Route
+                path="*"
+                element={
+                  <>
+                    <PageHeading title="Seite nicht gefunden" description="Diese Adresse ist nicht verfügbar." />
+                    <Link className="button" to="/">
+                      Zum Dashboard
                     </Link>
-                  </section>
-                )
-              }
-            />
-            <Route
-              path="/kochen"
-              element={
-                canonical && sessions ? (
-                  <Suspense fallback={<p role="status">Kochmodus wird geöffnet …</p>}>
-                    <SessionCook access={sessions} />
-                  </Suspense>
-                ) : (
-                  <section className="card">
-                    <h1>Zuerst eine Session planen</h1>
-                    <Link className="button primary" to="/session/planen">
-                      Teig planen
-                    </Link>
-                  </section>
-                )
-              }
-            />
-            <Route
-              path="/qualitaet"
-              element={
-                sessions ? (
-                  <Suspense fallback={<p role="status">Qualitätsbereich wird geöffnet …</p>}>
-                    <QualityPage access={sessions} />
-                  </Suspense>
-                ) : (
-                  <p>Session-Daten nicht verfügbar. Vollständige Sicherung in den Einstellungen erstellen.</p>
-                )
-              }
-            />
-            <Route path="/journal" element={<Navigate to="/" replace />} />
-            <Route
-              path="/einstellungen"
-              element={
-                <Settings
-                  hasLegacy={data.hasLegacy}
-                  busy={busy}
-                  backup={backup}
-                  sessions={sessions ?? undefined}
-                  restore={repo.restore}
-                  runRestore={runRestore}
-                />
-              }
-            />
-            <Route
-              path="*"
-              element={
-                <>
-                  <PageHeading title="Seite nicht gefunden" description="Diese Adresse ist nicht verfügbar." />
-                  <Link className="button" to="/">
-                    Zum Dashboard
-                  </Link>
-                </>
-              }
-            />
-          </Routes>
+                  </>
+                }
+              />
+            </Routes>
+          </Suspense>
         )}
         <footer className="app-footer">
           {legacyMode && (

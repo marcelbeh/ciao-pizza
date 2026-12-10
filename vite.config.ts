@@ -58,7 +58,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2,ttf,webp}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2,webp}"],
         navigateFallback: "/ciao-pizza/index.html",
         navigateFallbackAllowlist: [/^\/ciao-pizza\//],
         cleanupOutdatedCaches: true,

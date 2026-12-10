@@ -70,7 +70,7 @@ describe("P5 safe schedule deletion UI", () => {
       expect(await db.entries!()).toEqual(expected);
       fireEvent.click(nav("Home"));
       expect(await screen.findByRole("link", { name: "Backtermin planen" })).toBeVisible();
-      expect(screen.getByText("Reife: Monitor pausiert")).toBeVisible();
+      expect(await screen.findByText("Reife: Monitor pausiert")).toBeVisible();
       fireEvent.click(screen.getByRole("link", { name: "Reife-Monitor" }));
       expect(await screen.findByRole("heading", { name: "Monitor pausiert" })).toBeVisible();
       expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
