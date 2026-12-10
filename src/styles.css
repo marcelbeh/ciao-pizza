@@ -155,11 +155,6 @@ summary { min-height: 48px; padding: 8px 0; font-size: 14px; font-weight: 500; c
 .total strong > span { color: var(--text-secondary); font-size: 14px; font-weight: 400; }
 .precision-note { margin-top: 24px; font-size: 12px; color: var(--text-secondary); }
 .save-status { margin-top: 16px; font-size: 12px; }
-.coming-soon { max-width: 720px; }
-.feature-emblem { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
-.availability { display: block; margin-bottom: 16px; color: var(--accent); font-size: 12px; }
-.coming-soon > p { margin-top: 16px; }
-.coming-soon .button { margin-top: 24px; }
 .settings-card > .card-heading { justify-content: start; }
 .settings-card > .button { margin-top: 24px; }
 .local-label { display: block; margin-top: 24px; color: var(--accent); font-size: 13px; }

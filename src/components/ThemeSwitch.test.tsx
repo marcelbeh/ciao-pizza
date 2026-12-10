@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { App } from "../app/App";
 import { createFornoRepository } from "../infrastructure/storage/fornoRepository";
 import { createIndexedDbStore } from "../infrastructure/storage/indexedDbStore";
@@ -115,8 +115,6 @@ describe("Theme changes preserve app state", () => {
     expect(input).toHaveValue("3,5"); expect((await repo.load()).schedule).toBeNull();
     fireEvent.click(screen.getByRole("link", { name: "Bisherige Startseite" }));
     await screen.findByRole("heading", { name: "Aktuelle Teigplanung" });
-    fireEvent.click(screen.getByRole("link", { name: /Mein Journal/ }));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Mein Journal" })).toBeVisible());
-    expect(screen.getByText(/Eine Journalansicht ist noch nicht verfügbar/)).toBeVisible();
+    expect(screen.queryByRole("link", { name: /Mein Journal/ })).not.toBeInTheDocument();
   });
 });

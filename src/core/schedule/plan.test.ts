@@ -3,8 +3,9 @@ import { calculateSchedule, createSchedule, createTeichnerSchedule, type Schedul
 
 const plan = () => ({ ...createSchedule(), bakeAt: "2027-01-10T18:00:00.000Z" });
 describe("P2 elapsed-time planning", () => {
-  it("proposes a rounded bake 48 hours ahead without any storage operation", () => {
-    expect(createSchedule(Date.parse("2027-01-01T12:34:56Z")).bakeAt).toBe("2027-01-03T12:34:00.000Z");
+  it("proposes a bake 48 hours ahead rounded up to the next half hour without any storage operation", () => {
+    expect(createSchedule(Date.parse("2027-01-01T12:34:56Z")).bakeAt).toBe("2027-01-03T13:00:00.000Z");
+    expect(createSchedule(Date.parse("2027-01-01T12:00:00Z")).bakeAt).toBe("2027-01-03T12:00:00.000Z");
   });
   it("calculates the complete cold timeline from the bake backwards", () => {
     const steps = calculateSchedule(plan());

@@ -1,7 +1,7 @@
 import type {QualityAccess} from './qualityAccess';
 import type {QualityState} from '../core/quality/model';
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { createHashRouter, RouterProvider, Link, Route, Routes, useLocation } from "react-router-dom";
+import { createHashRouter, RouterProvider, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { calculateFormula, defaults, formulaIssues, ranges, type Formula, type NumericField } from "../core/dough/forno";
 import { createFornoRepository, type FornoRepository, type EveningSummary } from "../infrastructure/storage/fornoRepository";
@@ -101,7 +101,6 @@ function Dashboard({ evening, formula, schedule, scheduleError, now, pizzaNight,
         <Link className="card quick-card" to="/rezepte?legacy=1"><Icon name="book" /><span>Rezepte</span></Link>
         <Link className="card quick-card" to="/teig?legacy=1#zutaten"><Icon name="sprout" /><span>Zutaten</span></Link>
         <Link to="/reife-monitor?legacy=1" className="card quick-card"><Icon name="trend" /><span>Reife-Monitor</span></Link>
-        <Link to="/journal?legacy=1" className="card quick-card"><Icon name="journal" /><span>Mein Journal</span><small>In Vorbereitung</small></Link>
       </div>
     </section>
     {evening && <section className="card saved-evening"><div className="card-heading"><h2>Bisheriger Pizzaabend</h2></div>
@@ -174,19 +173,6 @@ function Calculator({ formula, save, status, invalidChanged, monitoring, cooking
     <p className={`save-status ${status.includes("fehlgeschlagen") ? "error" : "muted"}`} role="status">{status}</p>
   </>;
 }
-function Placeholder({ kind }: { kind: "journal" }) {
-  const content = {
-    journal: { title: "Mein Journal", subtitle: "Platz für deine Pizza-Erfahrungen.", heading: "In Vorbereitung", text: "Eine Journalansicht ist noch nicht verfügbar. Bisherige persönliche Daten bleiben erhalten und sind in deiner Sicherung enthalten.", icon: "journal" },
-  } as const;
-  const c = content[kind];
-  return <>
-    <PageHeading title={c.title} description={c.subtitle} />
-    <section className={`card coming-soon ${kind}-scene`}><div className="feature-emblem"><Icon name={c.icon} /></div>
-      <span className="availability">In Vorbereitung</span><h2>{c.heading}</h2><p className="muted">{c.text}</p>
-      <Link to="/teig" className="button primary">Zum Teigrechner <Icon name="arrow" /></Link>
-    </section>
-  </>;
-}
 function Settings({ hasLegacy, busy, backup, sessions, restore, runRestore }: { hasLegacy: boolean; busy: boolean; backup: () => Promise<void>; sessions?: SessionAccess; restore: FornoRepository['restore']; runRestore: (task: () => Promise<void>) => Promise<void> }) {
   const [deviceError,setDeviceError] = useState('');
   return <><PageHeading title="Einstellungen" description="Deine Daten. Dein Gerät. Deine Pizzaplanung." />
@@ -245,7 +231,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
     return () => { active = false; };
   }, [repo, reloadToken]);
   useEffect(() => {
-    const titles: Record<string, string> = { "/": "Home", "/teig": "Teig", "/zeitplan": "Zeitplan", "/pizzaabend": "Pizzaabend", "/rezepte": "Rezepte", "/einstellungen": "Einstellungen", "/reife-monitor": "Reife-Monitor", "/sessions": "Sessions", "/wissen": "Wissen", "/session": "Pizza-Session", "/session/planen": "Teig planen", "/kochen": "Guided Cooking", "/qualitaet":"Teigqualität & Dough Lab", "/journal": "Mein Journal" };
+    const titles: Record<string, string> = { "/": "Home", "/teig": "Teig", "/zeitplan": "Zeitplan", "/pizzaabend": "Pizzaabend", "/rezepte": "Rezepte", "/einstellungen": "Einstellungen", "/reife-monitor": "Reife-Monitor", "/sessions": "Sessions", "/wissen": "Wissen", "/session": "Pizza-Session", "/session/planen": "Teig planen", "/kochen": "Guided Cooking", "/qualitaet":"Teigqualität & Dough Lab" };
     document.title = `${titles[location.pathname] ?? "Seite nicht gefunden"} · FORNO. by Marcel`;
     const target = location.hash === "#zutaten" ? document.getElementById("zutaten") : null;
     (target ?? main.current)?.focus();
@@ -368,7 +354,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
         <Route path="/session" element={canonical&&sessions?<SessionDetail access={sessions}/>:<section className="card"><h1>Dein Teigplan</h1><p>Noch keine aktive Session.</p><Link className="button primary" to="/session/planen">Teig planen</Link></section>}/>
         <Route path="/kochen" element={canonical&&sessions?<Suspense fallback={<p role="status">Kochmodus wird geöffnet …</p>}><SessionCook access={sessions}/></Suspense>:<section className="card"><h1>Zuerst eine Session planen</h1><Link className="button primary" to="/session/planen">Teig planen</Link></section>}/>
         <Route path="/qualitaet" element={sessions?<Suspense fallback={<p role="status">Qualitätsbereich wird geöffnet …</p>}><QualityPage access={sessions}/></Suspense>:<p>Session-Daten nicht verfügbar. Vollständige Sicherung in den Einstellungen erstellen.</p>}/>
-        <Route path="/journal" element={<Placeholder kind="journal" />} />
+        <Route path="/journal" element={<Navigate to="/" replace />} />
         <Route path="/einstellungen" element={<Settings hasLegacy={data.hasLegacy} busy={busy} backup={backup} sessions={sessions??undefined} restore={repo.restore} runRestore={runRestore} />} />
         <Route path="*" element={<><PageHeading title="Seite nicht gefunden" description="Diese Adresse ist nicht verfügbar." /><Link className="button" to="/">Zum Dashboard</Link></>} />
       </Routes>}

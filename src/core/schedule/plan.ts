@@ -37,7 +37,7 @@ export type ScheduleIssues = Partial<Record<keyof LegacySchedulePlan | keyof Sta
 
 export function createSchedule(now = Date.now()): LegacySchedulePlan {
   return {
-    version: 1, bakeAt: new Date(Math.floor((now + 48 * 3600000) / 60000) * 60000).toISOString(),
+    version: 1, bakeAt: new Date(Math.ceil((now + 48 * 3600000) / 1800000) * 1800000).toISOString(),
     method: "cold", bulkHours: 2, coldHours: 24, ballHours: 4,
     mixMinutes: 20, preheatMinutes: 30, roomC: 22, fridgeC: 4,
   };
