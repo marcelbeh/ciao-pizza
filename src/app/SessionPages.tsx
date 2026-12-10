@@ -35,6 +35,8 @@ import { toLocalInput } from "../core/dough/calculations";
 import { yeastHint } from "../core/dough/yeastCheck";
 import { calendarEvents, sessionCalendar } from "../core/calendar/ics";
 import { shoppingText } from "../core/shopping/list";
+import { learnYeast, type YeastLearning } from "../core/learning/yeast";
+import type { BakeNight } from "../core/bakeNight/model";
 import type { PizzaEvening } from "../core/pizzaNight/model";
 import { formulaIssues, type Formula, type NumericField } from "../core/dough/forno";
 import { useDraftProtection } from "./useDraftProtection";
@@ -649,6 +651,15 @@ export function SessionPlanner({
                   </label>
                 </details>
                 <YeastHint session={draft} />
+                <LearnedYeast
+                  access={access}
+                  session={draft}
+                  apply={(percent) =>
+                    patch((s) => {
+                      s.monitor.formula.yeastPercent = percent;
+                    })
+                  }
+                />
                 <DeviceSelect
                   value={draft.device}
                   change={(device) =>
@@ -1314,5 +1325,93 @@ export function ShoppingCard({ session, evening }: { session: PizzaSession; even
       {status && <p role="status">{status}</p>}
       {shown && <pre className="shopping-text">{text}</pre>}
     </div>
+  );
+}
+
+const yeastPercent = (n: number) => new Intl.NumberFormat("de-DE", { maximumSignificantDigits: 2 }).format(n);
+
+/**
+ * Lernender Teig: suggestion from the user's own finished doughs. Shown with its evidence and applied
+ * only when the user taps "Übernehmen"; saving the plan stays a separate, explicit step.
+ */
+export function LearnedYeast({
+  access,
+  session,
+  apply,
+}: {
+  access: SessionAccess;
+  session: PizzaSession;
+  apply: (percent: number) => void;
+}) {
+  const [nights, setNights] = useState<BakeNight[] | null>(access.bakeNights ? null : []);
+  useEffect(() => {
+    let active = true;
+    void access.bakeNights?.load().then((r) => active && setNights(r.state?.nights ?? []));
+    return () => {
+      active = false;
+    };
+  }, [access.bakeNights]);
+  if (!nights || session.locked || Object.keys(formulaIssues(session.monitor.formula)).length) return null;
+  let result: YeastLearning;
+  try {
+    result = learnYeast(session, access.state.sessions, access.quality?.state?.records ?? [], nights, access.now);
+  } catch {
+    return null;
+  }
+  const kind = session.monitor.yeastKind === "fresh" ? "Frischhefe" : "Trockenhefe";
+  const evidence =
+    result.kind === "learning" ? null : (
+      <details className="learned-evidence">
+        <summary>Worauf das beruht ({result.evidence.length} Teige)</summary>
+        <ul>
+          {result.evidence.map((e) => (
+            <li key={e.sessionId}>
+              <strong>{e.name}</strong> ·{" "}
+              {e.score <= -0.25 ? "eher untergärig" : e.score >= 0.25 ? "eher übergärig" : "Gare passte"} ·{" "}
+              {e.sources.join(", ")}
+              {e.measuredTemperatures && " · gemessene Temperaturen berücksichtigt"}
+            </li>
+          ))}
+        </ul>
+      </details>
+    );
+  return (
+    <section className="learned-yeast" aria-label="Lernender Teig">
+      <p className="section-kicker">
+        <Icon name="sprout" /> Lernender Teig
+      </p>
+      {result.kind === "learning" && (
+        <p>
+          Noch zu wenig Erfahrung: {result.evaluated} von {result.needed} bewerteten Teigen. Bewerte Reife-Checks,
+          Teigqualität oder den Backabend – dann schlägt FORNO. dir einen persönlichen Hefeanteil vor.
+        </p>
+      )}
+      {result.kind === "inconsistent" && (
+        <p>
+          Deine bisherigen Teige widersprechen sich zu stark für einen Vorschlag. Mehr Bewertungen unter ähnlichen
+          Bedingungen machen das Bild klarer.
+        </p>
+      )}
+      {result.kind === "confirmed" && (
+        <p>
+          Dein Hefeanteil passt zu deinen bisherigen Teigen (Erfahrungswert etwa {yeastPercent(result.suggestedPercent)}{" "}
+          % {kind}).
+        </p>
+      )}
+      {result.kind === "suggestion" && (
+        <>
+          <p>
+            Aus deinen bisherigen Teigen: eher <strong>{yeastPercent(result.suggestedPercent)} %</strong> {kind} statt{" "}
+            {yeastPercent(result.currentPercent)} % für diesen Zeitplan. Einschätzung: {result.confidence}, grob auf
+            zwei Stellen gerundet.
+          </p>
+          <button type="button" onClick={() => apply(result.suggestedPercent)}>
+            {yeastPercent(result.suggestedPercent)} % übernehmen
+          </button>
+          <p className="field-hint">Übernommen wird erst in diesen Entwurf; gespeichert erst mit deinem Speichern.</p>
+        </>
+      )}
+      {evidence}
+    </section>
   );
 }

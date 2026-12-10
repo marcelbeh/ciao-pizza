@@ -939,6 +939,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
         now,
         run: runSessions,
         editingChanged: setMonitorEditing,
+        bakeNights: repo.bakeNight,
       }
     : null;
   const legacyMode = new URLSearchParams(location.search).get("legacy") === "1";

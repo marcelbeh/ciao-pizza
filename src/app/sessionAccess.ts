@@ -1,3 +1,4 @@
+import type { BakeNightRepository } from "../infrastructure/storage/bakeNightRepository";
 import type { QualityAccess } from "./qualityAccess";
 import type { SessionRepository } from "../infrastructure/storage/sessionRepository";
 import type { PizzaSession, SessionState } from "../core/session/model";
@@ -13,6 +14,8 @@ export interface SessionAccess {
   now: number;
   run: (task: () => Promise<SessionState>) => Promise<void>;
   editingChanged: (editing: boolean) => void;
+  /** Read only here: bake-night ratings feed the learned yeast suggestion. */
+  bakeNights?: BakeNightRepository;
 }
 export const monitorState = (session: PizzaSession): MaturityState => ({
   version: 1,

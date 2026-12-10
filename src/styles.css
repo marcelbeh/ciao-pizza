@@ -4817,3 +4817,20 @@ summary {
   border-radius: var(--radius-control);
   padding: var(--space-2);
 }
+
+/* Lernender Teig */
+.learned-yeast {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  padding: var(--space-2);
+  margin-block: var(--space-2);
+}
+.learned-yeast .section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.learned-evidence ul {
+  padding-left: var(--space-3);
+}

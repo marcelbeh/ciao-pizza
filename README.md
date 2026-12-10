@@ -12,7 +12,14 @@ installieren.
   Hydration, 3 % Salz und 0,1 % Trockenhefe mit Caputo Pizzeria; Vorlage „Teichner · 48 Stunden“ (24 h kalte
   Stockgare, 20 h kalte Stückgare, 4 h Akklimatisieren). Ein Hinweis erscheint, wenn Hefeanteil und Gärzeit deutlich
   nicht zusammenpassen; die Rezeptur wird nie automatisch geändert.
-- **Zeitplan**: rückwärts vom Backtermin berechnet, inklusive Vorbereitung und Vorheizen.
+- **Lernender Teig**: ab drei bewerteten Teigen ein persönlicher Hefevorschlag aus Reife-Checks, Teigqualität,
+  Backabend-Bewertungen und gemessenen Raum-/Kühlschranktemperaturen. Mit Begründung, gerundet, nur auf Knopfdruck
+  übernommen.
+- **Zeitplan**: rückwärts vom Backtermin berechnet, inklusive Vorbereitung und Vorheizen. Als `.ics`-Datei mit
+  Erinnerungen in den Handykalender übernehmbar.
+- **Einkaufsliste** (Rezept & Zutaten): Teigzutaten mit kleiner Reserve und die Beläge des Pizzaabends, zum Teilen.
+- **Backabend** (`/backabend`): Reihenfolge der Pizzen, große Backzeit-Uhr mit Drehhinweis, Steintemperatur und
+  Bewertung je Pizza (Boden, Rand, Ausziehen). Hält den Bildschirm an, wo der Browser es erlaubt.
 - **Zubereitung**: geführtes Kneten für Thermomix TM7, TM6, TM5 oder von Hand, mit Chargen à höchstens 400 g Mehl,
   Autolyse-Timer und Fortsetzen nach Unterbrechung. Nach Beginn sind Mengen und Gerät eingefroren.
 - **Reifemonitor**: Gärphasen, Planzeit-Ring, Temperaturmessungen und freiwillige Teig-Checks. Qualitative
@@ -39,6 +46,7 @@ eigenen, versionierten Schlüssel:
 | `forno:quality:v1`                         | Teigqualität und Backprotokoll                       |
 | `forno:maturity:v1`                        | Reifemonitor (bisherige Ansicht)                     |
 | `forno:pizza-night:v1`                     | Belagrezepte und Pizzaabend                          |
+| `forno:bake-night:v1`                      | Backabende: Reihenfolge, Backzeiten, Bewertungen     |
 | `forno:calculator:v1`, `forno:schedule:v1` | bisheriger Rechner und Zeitplan                      |
 | `forno:tm5-session:v1`                     | bisheriger TM5-Kochfortschritt                       |
 | `forno:restore-undo:v1`                    | vorheriger Stand der letzten Wiederherstellung       |
