@@ -10,6 +10,7 @@ import { createSchedule, createTeichnerSchedule } from "../core/schedule/plan";
 vi.mock("../infrastructure/pwa/PwaNotice", () => ({ PwaNotice: () => null }));
 function repository(): FornoRepository {
   return {
+    restore: createFornoRepository(createIndexedDbStore(`restore-mock-${crypto.randomUUID()}`)).restore,
     sessions: createFornoRepository(createIndexedDbStore(`p7-mock-${crypto.randomUUID()}`)).sessions,
     cook: createFornoRepository(createIndexedDbStore(`p5-mock-${crypto.randomUUID()}`)).cook,
     maturity: createFornoRepository(createIndexedDbStore(`p4-mock-${crypto.randomUUID()}`)).maturity,

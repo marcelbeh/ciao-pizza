@@ -105,6 +105,26 @@ export function createIndexedDbStore(name = "ciao-pizza"): KeyValueStore {
           reject(failure ?? tx.error ?? new Error("Speichern fehlgeschlagen."));
       });
     },
+    async replaceMany(keys: string[], change: (previous: Record<string, unknown>) => Record<string, unknown>): Promise<void> {
+      const db = await open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readwrite'); const store = tx.objectStore(STORE);
+        const previous: Record<string, unknown> = Object.create(null); let pending = keys.length; let failure: unknown;
+        const apply = () => {
+          try {
+            const next = change(previous);
+            for (const key of keys) { const value = next[key]; if (value === undefined) store.delete(key); else store.put(value, key); }
+          } catch (error) { failure = error; tx.abort(); }
+        };
+        if (!pending) apply();
+        for (const key of keys) {
+          const request = store.get(key);
+          request.onsuccess = () => { if (request.result !== undefined) previous[key] = request.result; if (--pending === 0) apply(); };
+        }
+        tx.oncomplete = () => resolve();
+        tx.onabort = tx.onerror = () => reject(failure ?? tx.error ?? new Error('Wiederherstellung fehlgeschlagen. Es wurde nichts verändert.'));
+      });
+    },
     async compareAndRemove<T>(key: string, expected: T): Promise<void> {
       const db = await open();
       return new Promise((resolve, reject) => {

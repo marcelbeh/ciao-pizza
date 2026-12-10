@@ -917,3 +917,17 @@ summary { -webkit-user-select: none; user-select: none; }
 @media(prefers-reduced-motion:reduce){.cook-device-surface h1{animation:none}}
 .session-advanced{border-top:1px solid var(--border);padding-top:8px}.session-advanced>summary{font-size:.85rem;font-weight:550;min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}.session-advanced>summary::after{content:'+';font-size:1.1rem;color:var(--accent)}.session-advanced[open]>summary::after{content:'−'}.session-advanced[open]>label{margin:12px 0 20px}.session-advanced .session-fields-grid{padding:12px 0}.planner-body select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .session-monitor-source{margin:0 0 12px;font-size:.75rem;color:var(--text-secondary)}.session-monitor-source>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:550}.session-monitor-source>summary::before{content:'+';color:var(--accent);font-size:1rem}.session-monitor-source[open]>summary::before{content:'−'}.session-monitor-source .field-hint{margin:8px 0 12px;font-size:.75rem}
+
+/* Sicherung einspielen */
+.restore-card .restore-file{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.restore-card .restore-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.restore-card .restore-file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.restore-preview{margin-top:16px}
+.restore-preview h3{font-size:1rem;margin:0 0 8px}
+.restore-preview ul{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}
+.restore-preview li{display:flex;justify-content:space-between;gap:12px;font-size:.875rem}
+.restore-preview li strong{font-weight:600;white-space:nowrap}
+.restore-preview .restore-changed{color:var(--accent)}
+.restore-preview .restore-same{color:var(--text-secondary);font-weight:400}
+.restore-card .link-button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font:inherit;cursor:pointer}
+.restore-card .success{color:var(--olive)}

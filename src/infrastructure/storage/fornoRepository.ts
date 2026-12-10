@@ -12,6 +12,7 @@ import { createMaturityRepository, MATURITY_KEY } from "./maturityRepository";
 import { createCookRepository, COOK_KEY } from './cookRepository';
 
 import { createSessionRepository, SESSION_KEY } from './sessionRepository';
+import { applyRestore, previewRestore, readRestoreUndo, undoRestore, type RestorePreview } from './restoreBackup';
 
 export const FORNO_KEY = "forno:calculator:v1";
 export const LEGACY_KEYS = ["ciao-workspace:v2", "dough-workspace:v1"] as const;
@@ -95,6 +96,12 @@ export function createFornoRepository(store: KeyValueStore) {
       await store.set<SavedFormula>(FORNO_KEY, { version: 1, formula });
     },
     deleteSchedule: (expected: SchedulePlan) => deleteSchedule(store, expected),
+    restore: {
+      preview: (text: string) => previewRestore(store, text),
+      apply: (preview: RestorePreview) => applyRestore(store, preview),
+      undoInfo: () => readRestoreUndo(store),
+      undo: () => undoRestore(store),
+    },
     saveSchedule: (plan: SchedulePlan) => saveSchedule(store, plan),
     async backup() {
       const keys = [FORNO_KEY, ...LEGACY_KEYS, SCHEDULE_KEY, PIZZA_NIGHT_KEY, MATURITY_KEY, COOK_KEY, SESSION_KEY, QUALITY_KEY];
@@ -102,7 +109,7 @@ export function createFornoRepository(store: KeyValueStore) {
         (await Promise.all(keys.map(async key => [key, await store.get(key)] as const)))
           .filter(([, value]) => value !== undefined),
       );
-      return { format: "forno-preserved-data", version: 1, entries };
+      return { format: "forno-preserved-data", version: 1, createdAt: new Date().toISOString(), entries };
     },
   };
 }

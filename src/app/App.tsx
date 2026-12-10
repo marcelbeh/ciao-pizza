@@ -26,6 +26,7 @@ const CinematicMonitor = lazy(() => import('./CinematicMonitor').then(module => 
 const QualityPage=lazy(()=>import('./QualityPage').then(module=>({default:module.QualityPage})));
 const SessionCook = lazy(() => import('./SessionCook').then(module => ({default: module.SessionCook})));
 import { ThemeSwitch } from "../components/ThemeSwitch";
+import { RestoreCard } from "./RestoreCard";
 
 const repository = createFornoRepository(createIndexedDbStore());
 const number = (n: number, digits = 0) => new Intl.NumberFormat("de-DE", {
@@ -186,17 +187,17 @@ function Placeholder({ kind }: { kind: "journal" }) {
     </section>
   </>;
 }
-function Settings({ hasLegacy, busy, backup, sessions }: { hasLegacy: boolean; busy: boolean; backup: () => Promise<void>; sessions?: SessionAccess }) {
+function Settings({ hasLegacy, busy, backup, sessions, restore, runRestore }: { hasLegacy: boolean; busy: boolean; backup: () => Promise<void>; sessions?: SessionAccess; restore: FornoRepository['restore']; runRestore: (task: () => Promise<void>) => Promise<void> }) {
   const [deviceError,setDeviceError] = useState('');
   return <><PageHeading title="Einstellungen" description="Deine Daten. Dein Gerät. Deine Pizzaplanung." />
     <div className="settings-grid">{sessions && <section className="card settings-card"><h2>Dein Zubereitungsgerät</h2><DeviceSelect value={sessions.state.defaultDevice} disabled={busy} change={device=>{setDeviceError('');void sessions.run(()=>sessions.repository.device(device)).catch(e=>setDeviceError(errorText(e)))}}/><p className="field-hint">Standard für neue Sessions. Vorbereitete Sessions übernehmen die Auswahl; begonnene Rezepturen behalten ihr Gerät.</p>{deviceError&&<p role="alert" className="error">{deviceError}</p>}</section>}<section className="card settings-card theme-settings"><div className="card-heading"><h2>Darstellung</h2></div>
       <p className="muted">Hell, dunkel oder automatisch passend zu deinem Gerät. Deine Auswahl bleibt auf diesem Gerät gespeichert.</p><ThemeSwitch />
     </section><section className="card settings-card"><div className="card-heading"><Icon name="download" /><h2>Daten & Sicherung</h2></div>
       <p>Deine Daten bleiben in diesem Browser. Sichere sie regelmäßig, bevor du Browserdaten löschst.</p>
-      <p className="muted">Die vollständige Sicherung enthält auch bisherige persönliche Rezepte, Profile und Pizzaabende. Eine Wiederherstellung ist in dieser App-Version nicht verfügbar.</p>
+      <p className="muted">Die vollständige Sicherung enthält auch bisherige persönliche Rezepte, Profile und Pizzaabende. Mit „Sicherung einspielen“ lässt sie sich wiederherstellen.</p>
       {hasLegacy && <p className="muted">Bisherige Daten sind vorhanden. Alte Rezepturen, die nicht dargestellt werden können, bleiben unverändert erhalten.</p>}
       <button className="button primary" onClick={() => void backup()} disabled={busy}><Icon name="download" />Sicherung herunterladen</button>
-    </section><section className="card settings-card"><div className="card-heading"><Icon name="phone" /><h2>Immer dabei</h2></div>
+    </section><RestoreCard access={restore} busy={busy} run={runRestore} backup={backup} /><section className="card settings-card"><div className="card-heading"><Icon name="phone" /><h2>Immer dabei</h2></div>
       <p>Nach dem ersten vollständigen Laden ist FORNO. auch offline nutzbar.</p>
       <p className="muted">Auf dem iPhone: Safari öffnen → Teilen → Zum Home-Bildschirm. Die App speichert deine gültigen Teigeingaben automatisch auf diesem Gerät.</p>
       <span className="local-label"><span aria-hidden="true" />Lokal. Ohne Konto.</span>
@@ -217,9 +218,10 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 function Workspace({ repo }: { repo: FornoRepository }) {
   const [data, setData] = useState<Loaded | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
   const [qualityState,setQualityState]=useState<QualityState|null>(null);
   const [qualityError,setQualityError]=useState('');
-  useEffect(()=>{let alive=true;void repo.quality?.load().then(result=>{if(alive){setQualityState(result.state);setQualityError(result.error)}});return()=>{alive=false}},[repo]);
+  useEffect(()=>{let alive=true;void repo.quality?.load().then(result=>{if(alive){setQualityState(result.state);setQualityError(result.error)}});return()=>{alive=false}},[repo,reloadToken]);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("Auf diesem Gerät gespeichert.");
   const [busy, setBusy] = useState(false);
@@ -241,7 +243,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
     void repo.load().then(value => { if (active) { setData(value); setStatus(value.copied ? "Bisherige Rezeptur als Kopie übernommen." : "Wird bei Änderungen automatisch gespeichert."); } })
       .catch(e => { if (active) setError(String(e.message)); });
     return () => { active = false; };
-  }, [repo]);
+  }, [repo, reloadToken]);
   useEffect(() => {
     const titles: Record<string, string> = { "/": "Home", "/teig": "Teig", "/zeitplan": "Zeitplan", "/pizzaabend": "Pizzaabend", "/rezepte": "Rezepte", "/einstellungen": "Einstellungen", "/reife-monitor": "Reife-Monitor", "/sessions": "Sessions", "/wissen": "Wissen", "/session": "Pizza-Session", "/session/planen": "Teig planen", "/kochen": "Guided Cooking", "/qualitaet":"Teigqualität & Dough Lab", "/journal": "Mein Journal" };
     document.title = `${titles[location.pathname] ?? "Seite nicht gefunden"} · FORNO. by Marcel`;
@@ -328,6 +330,14 @@ function Workspace({ repo }: { repo: FornoRepository }) {
   const currentFormula=useSession?canonical!.monitor.formula:data?.formula??defaults;
   const currentScheduleError=useSession?'':data?.scheduleError??'';
 
+  /** Restore/undo replaces several areas at once, so every view reloads from storage afterwards. */
+  async function runRestore(task: () => Promise<void>) {
+    if (invalid || monitorEditing) throw Error("Bitte zuerst offene Änderungen speichern oder verwerfen.");
+    setBusy(true); const current = ++revision.current;
+    const operation = queue.current.catch(() => {}).then(task); queue.current = operation.then(() => {}, () => {});
+    try { await operation; setError(""); setReloadToken(n => n + 1); setNow(Date.now()); }
+    finally { if (revision.current === current) setBusy(false); }
+  }
   async function backup() {
     try {
       await queue.current;
@@ -359,7 +369,7 @@ function Workspace({ repo }: { repo: FornoRepository }) {
         <Route path="/kochen" element={canonical&&sessions?<Suspense fallback={<p role="status">Kochmodus wird geöffnet …</p>}><SessionCook access={sessions}/></Suspense>:<section className="card"><h1>Zuerst eine Session planen</h1><Link className="button primary" to="/session/planen">Teig planen</Link></section>}/>
         <Route path="/qualitaet" element={sessions?<Suspense fallback={<p role="status">Qualitätsbereich wird geöffnet …</p>}><QualityPage access={sessions}/></Suspense>:<p>Session-Daten nicht verfügbar. Vollständige Sicherung in den Einstellungen erstellen.</p>}/>
         <Route path="/journal" element={<Placeholder kind="journal" />} />
-        <Route path="/einstellungen" element={<Settings hasLegacy={data.hasLegacy} busy={busy} backup={backup} sessions={sessions??undefined} />} />
+        <Route path="/einstellungen" element={<Settings hasLegacy={data.hasLegacy} busy={busy} backup={backup} sessions={sessions??undefined} restore={repo.restore} runRestore={runRestore} />} />
         <Route path="*" element={<><PageHeading title="Seite nicht gefunden" description="Diese Adresse ist nicht verfügbar." /><Link className="button" to="/">Zum Dashboard</Link></>} />
       </Routes>}
       <footer className="app-footer">{legacyMode&&<p><Link to="/?legacy=1">Bisherige Startseite</Link> · <Link to="/teig?legacy=1">Bisheriger Rechner / TM5</Link> · <Link to="/zeitplan?legacy=1">Bisheriger Zeitplan</Link> · <Link to="/reife-monitor?legacy=1">Bisheriger Monitor</Link> · <Link to="/pizzaabend?legacy=1">Bisheriger Pizzaabend</Link> · <Link to="/rezepte?legacy=1">Bisherige Belagrezepte</Link></p>}<p><span className="local-dot" aria-hidden="true" />Lokal gespeichert. Mit Liebe gemacht.</p>
