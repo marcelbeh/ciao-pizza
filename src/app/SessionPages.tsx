@@ -33,6 +33,7 @@ import {
 } from "../core/schedule/plan";
 import { toLocalInput } from "../core/dough/calculations";
 import { yeastHint } from "../core/dough/yeastCheck";
+import { calendarEvents, sessionCalendar } from "../core/calendar/ics";
 import { formulaIssues, type Formula, type NumericField } from "../core/dough/forno";
 import { useDraftProtection } from "./useDraftProtection";
 import type { SessionAccess } from "./sessionAccess";
@@ -1153,6 +1154,7 @@ export function SessionDetail({
             </p>
           )}
           <SessionTimeline session={s} now={access.now} actions={openActual} />
+          <CalendarExport session={s} now={access.now} />
           {!s.completed && <button onClick={() => openActual("complete")}>Session abschließen</button>}
         </section>
       )}
@@ -1238,4 +1240,31 @@ function YeastHint({ session }: { session: PizzaSession }) {
       {hint}
     </p>
   ) : null;
+}
+
+/** Hands the remaining plan to the phone's calendar as an .ics file with alarms. */
+export function CalendarExport({ session, now }: { session: PizzaSession; now: number }) {
+  const count = calendarEvents(session, now).length;
+  if (!count) return null;
+  function download() {
+    const blob = new Blob([sessionCalendar(session, Date.now())], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "forno-teigplan.ics";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return (
+    <div className="calendar-export">
+      <button type="button" onClick={download}>
+        <Icon name="clock" />
+        In Kalender übernehmen
+      </button>
+      <p className="field-hint">
+        {count} {count === 1 ? "Termin" : "Termine"} mit Erinnerung für deinen Kalender. Nach Änderungen am Plan erneut
+        übernehmen und die alten Termine im Kalender löschen.
+      </p>
+    </div>
+  );
 }
