@@ -1,0 +1,191 @@
+/* Trattoria: cream, tomato and ember over the shared FORNO tokens.
+   Loaded last, so it only re-points tokens and a few hard-coded accents.
+   No new fonts are fetched: titles use the installed serif stack (offline-safe). */
+
+:root {
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+
+  --background: #f5efe3;
+  --surface: #fffdf8;
+  --surface-raised: #efe6d6;
+  --text: #1e1913;
+  --text-secondary: #6b5f52;
+  --accent: #b23a24;
+  --olive: #2e5a3a;
+  --accent-soft: #f6e3d9;
+  --terracotta: #b23a24;
+  --border: #e2d7c4;
+  --control-border: #8f7f68;
+  --button-bg: #b23a24;
+  --button-text: #fff8ee;
+  --field-bg: #fffdf8;
+  --error: #a3301c;
+  --focus: #b23a24;
+  --shadow: 0 1px 0 #e2d7c4, 0 12px 28px -14px #50321447;
+  --radius-card: 24px;
+  --radius-control: 14px;
+
+  --button-gradient: linear-gradient(180deg, #c2472f, #a8341f);
+  --button-highlight: #c2472f;
+  --button-depth: #96301c;
+  --button-shadow: 0 2px 6px #96301c33;
+  --tricolour-white: #fffdf8;
+  --tricolour-red: #b23a24;
+  --device-surface: linear-gradient(140deg, #fbf6ec, #efe6d6);
+  --ring-track: #eadfcc;
+  --shadow-dock: 0 10px 30px #1e191340;
+
+  --status-ready: #2e5a3a;
+
+  --dock-bg: #1e1913;
+  --dock-ink: #bfb3a2;
+  --dock-active-ink: #fff8ee;
+  --dock-active-bg: #b23a24;
+}
+:root[data-theme="dark"] {
+  --background: #14100c;
+  --surface: #1f1913;
+  --surface-raised: #2a221a;
+  --text: #f5efe3;
+  --text-secondary: #bfb3a2;
+  --accent: #f0a35c;
+  --olive: #9dbf8a;
+  --accent-soft: #3a2a1c;
+  --terracotta: #f0a35c;
+  --border: #3a3026;
+  --control-border: #7d6e5c;
+  --button-bg: #f0a35c;
+  --button-text: #1a120a;
+  --field-bg: #1a1510;
+  --error: #f3a38b;
+  --focus: #f0a35c;
+  --shadow: 0 6px 22px #00000040;
+
+  --button-gradient: linear-gradient(180deg, #f5b373, #e8954a);
+  --button-highlight: #f5b373;
+  --button-depth: #d9783a;
+  --button-shadow: 0 2px 6px #00000040;
+  --device-surface: linear-gradient(135deg, #2a2119, #16110c);
+  --ring-track: #3a3026;
+  --shadow-dock: 0 10px 30px #00000066;
+
+  --status-ready: #9dbf8a;
+
+  --dock-bg: #241d16;
+  --dock-ink: #bfb3a2;
+  --dock-active-ink: #1a120a;
+  --dock-active-bg: #f0a35c;
+}
+
+/* Cinematic screens (Reifemonitor, Backabend) */
+.cinematic-shell {
+  --cinema-bg: #f5efe3;
+  --cinema-ink: #1e1913;
+  --cinema-muted: #6b5f52;
+  --cinema-glass: linear-gradient(125deg, #fffdf8f0, #f7f0e3ea);
+  --cinema-edge: #d9c9b099;
+  --cinema-green: #b23a24;
+  --cinema-track: #eadfcc;
+  --ferment-ring-start: #d2603f;
+  --ferment-ring-end: #9e2f1c;
+  --cinema-advice: linear-gradient(120deg, #f6e4d8ed, #fbf5eaef);
+  --scene-fade:
+    linear-gradient(90deg, #f5efe3f5 0%, #f5efe3e6 32%, #f5efe314 82%), linear-gradient(0deg, #f5efe3 0%, #f5efe300 65%);
+}
+:root[data-theme="dark"] .cinematic-shell {
+  --cinema-bg: #14100c;
+  --cinema-ink: #f5efe3;
+  --cinema-muted: #bfb3a2;
+  --cinema-glass: linear-gradient(125deg, #2a2119e0, #14100cf0);
+  --cinema-edge: #6b5a4470;
+  --cinema-green: #f0a35c;
+  --cinema-track: #3a3026;
+  --ferment-ring-start: #f5b373;
+  --ferment-ring-end: #d9783a;
+  --cinema-advice: linear-gradient(115deg, #3a2a1cdc, #1a140ee8);
+  --scene-fade:
+    linear-gradient(90deg, #14100cf5 0%, #14100ce3 31%, #14100c03 86%), linear-gradient(0deg, #14100c 0%, #14100c00 63%);
+}
+.fermentation-card::before {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--cinema-green) 12%, transparent), transparent 65%);
+}
+.ferment-elapsed {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--cinema-green) 25%, transparent));
+}
+.fermentation-timeline [data-state="current"] .fermentation-node {
+  box-shadow: 0 0 9px color-mix(in srgb, var(--cinema-green) 35%, transparent);
+}
+
+/* Titles in serif, body stays Inter */
+h1,
+h2,
+.page-heading h1,
+.experience .page-heading h1,
+.fermentation-heading h1,
+.plan-values dd {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.experience-wordmark {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.experience-wordmark > span,
+.cinematic-shell .experience-wordmark > span {
+  color: var(--accent);
+}
+.welcome .eyebrow {
+  font-family: var(--serif);
+  color: var(--olive);
+}
+
+/* Buttons */
+.experience .primary {
+  border-color: var(--button-bg);
+  box-shadow: var(--button-shadow);
+}
+.session-planner .planner-progress [aria-current] span,
+.session-planner .planner-progress [data-done="true"] span {
+  color: var(--button-text);
+}
+
+/* Cards */
+.card {
+  border-color: var(--border);
+}
+
+/* Floating dark navigation */
+.experience .floating-dock {
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  width: calc(100% - 24px);
+  max-width: 560px;
+  padding: 6px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--dock-bg);
+  backdrop-filter: none;
+  box-shadow: var(--shadow-dock);
+  transform: translateX(-50%);
+}
+.experience .floating-dock a {
+  min-height: 56px;
+  border-radius: 18px;
+  color: var(--dock-ink);
+}
+.experience .floating-dock a:hover {
+  color: #fff8ee;
+}
+.experience .floating-dock a.active {
+  color: var(--dock-active-ink);
+  background: var(--dock-active-bg);
+}
+.experience .floating-dock a.active svg {
+  fill: none;
+}
+.experience .floating-dock a:focus-visible {
+  outline: 2px solid var(--dock-active-bg);
+  outline-offset: 2px;
+}

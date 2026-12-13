@@ -1,3 +1,12 @@
+# Trattoria-Stil (Dezember 2026)
+
+`src/trattoria.css` wird als letzte Stylesheet-Datei geladen und setzt nur Tokens und wenige feste Akzente neu:
+Creme `#f5efe3`, Tinte `#1e1913`, Tomatenrot `#b23a24` als einziger Akzent, Basilikum `#2e5a3a` für „erledigt“
+und „im Plan“; im Dark Mode Glut-Orange `#f0a35c` auf `#14100c`. Titel nutzen die installierte Serifenschrift
+(Iowan/Palatino/Georgia), keine neuen Schriftdateien. Die Navigation ist eine dunkle, schwebende Leiste. Logo,
+Icons, Daten und Berechnungen bleiben unverändert. Zum Zurücknehmen genügt es, den Import in `src/main.tsx` zu
+entfernen.
+
 # Aktuelle verbindliche Marke
 
 Das neu gelieferte transparente Logo liegt unverändert als Quelle unter
